@@ -293,21 +293,29 @@ test("CLI writes json, markdown and an html file", async () => {
   const out: string[] = [];
   const log = console.log;
   const err = process.stderr.write.bind(process.stderr);
+  const errLog = console.error;
+  const errors: string[] = [];
   console.log = (s: string) => out.push(String(s));
-  process.stderr.write = (() => true) as typeof process.stderr.write;
+  console.error = (...s: unknown[]) => errors.push(s.join(" "));
+  process.stderr.write = ((s: string) => (errors.push(String(s)), true)) as typeof process.stderr.write;
   try {
-    assert.equal(await main(["--json"], { now: NOW, cwd: dir }), 0);
+    assert.equal(await main(["--json"], { now: NOW, cwd: dir }), 0, errors.join("\n"));
     assert.equal(JSON.parse(out.join("\n")).churn[0].path, "src/core.js");
     out.length = 0;
-    assert.equal(await main(["--md", dir], { now: NOW }), 0);
+    assert.equal(await main(["--md", dir], { now: NOW }), 0, errors.join("\n"));
+    // a subdirectory scopes the report
+    out.length = 0;
+    assert.equal(await main(["--json"], { now: NOW, cwd: path.join(dir, "src") }), 0, errors.join("\n"));
+    assert.ok(JSON.parse(out.join("\n")).churn.every((f: { path: string }) => f.path.startsWith("src/")));
     assert.match(out.join("\n"), /src\/core\.js/);
     const file = path.join(dir, "report.html");
-    assert.equal(await main(["--html", file, dir], { now: NOW }), 0);
+    assert.equal(await main(["--html", file, dir], { now: NOW }), 0, errors.join("\n"));
     assert.ok(fs.statSync(file).size > 10_000);
     assert.equal(await main(["--months", "-1"], { now: NOW, cwd: dir }), 2);
     assert.equal(await main([path.join(dir, "does-not-exist")], { now: NOW }), 1);
   } finally {
     console.log = log;
+    console.error = errLog;
     process.stderr.write = err;
     rmrf(dir);
   }

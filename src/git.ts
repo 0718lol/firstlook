@@ -387,7 +387,8 @@ export function openLocal(target: string): Repo {
     throw new GitError(`not a git repository: ${target}`);
   }
   const shallow = tryGit(["rev-parse", "--is-shallow-repository"], dir)?.trim() === "true";
-  const rel = path.relative(fs.realpathSync(top), fs.realpathSync(abs)).split(path.sep).join("/");
+  // ask git where we are: comparing paths breaks on Windows 8.3 short names (C:\Users\RUNNER~1) and symlinks
+  const rel = (tryGit(["rev-parse", "--show-prefix"], dir)?.trim() ?? "").replace(/\/$/, "");
   const partial = isPartial(top);
   const remote = tryGit(["config", "--get", "remote.origin.url"], top)?.trim();
   return {
