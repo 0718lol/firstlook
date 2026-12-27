@@ -447,8 +447,9 @@ export function analyze(h: History, opts: AnalyzeOptions): Analysis {
   // ── hotspots ─────────────────────────────────────────────────────────────
   // Tornhill: change frequency × complexity, both normalised; frequency alone when sizes are unknown
   const active = relevant.filter((f) => f.recent > 0);
-  const maxRecent = Math.max(1, ...active.map((f) => f.recent));
-  const maxCx = Math.max(1, ...active.map((f) => Math.log1p(f.complexity)));
+  // loops, not Math.max(...arr): spreading 100k+ files overflows the call stack
+  const maxRecent = active.reduce((m, f) => Math.max(m, f.recent), 1);
+  const maxCx = active.reduce((m, f) => Math.max(m, Math.log1p(f.complexity)), 1);
   const haveCx = active.some((f) => f.complexity > 0);
   for (const f of active) f.hot = Math.round((f.recent / maxRecent) * (haveCx ? Math.log1p(f.complexity) / maxCx : 1) * 1000) / 1000;
   const byHot = (x: FileRow, y: FileRow) => y.hot - x.hot || y.recent - x.recent || y.fixes - x.fixes || x.path.localeCompare(y.path);
@@ -868,7 +869,7 @@ export function insights(a: Analysis): Insight[] {
   if (a.releases.last && a.releases.lastYear === 0 && act.last6 > 20) {
     out.push({ level: "info", topic: "releases", text: `No release in over a year (last: ${a.releases.last.name}, ${ago(a.releases.last.time, a.now)}) while work continues` });
   }
-  if (a.quality.vague > 0.3) out.push({ level: "info", topic: "signal", text: `${pct(a.quality.vague)} of commit messages are vague ("update", "wip"): bug and firefighting numbers are underestimates` });
+  if (a.quality.vague > 0.3 && a.totals.commits >= 20) out.push({ level: "info", topic: "signal", text: `${pct(a.quality.vague)} of commit messages are vague ("update", "wip"): bug and firefighting numbers are underestimates` });
   if (a.quality.squash) out.push({ level: "info", topic: "signal", text: "Squash-merge workflow: authorship reflects who merged, not always who wrote" });
   return out;
 }

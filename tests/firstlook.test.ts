@@ -4,13 +4,25 @@ import { execFileSync } from "node:child_process";
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
-import { readHistory, headFiles, snapshot, tags, remoteUrl, displayName, indentComplexity } from "../src/git.ts";
+import { readHistory, headFiles, snapshot, tags, remoteUrl, displayName, indentComplexity, unquotePath } from "../src/git.ts";
 import { analyze, ago, type Analysis } from "../src/analyze.ts";
 import { isNoise, isTest, isBot, isFix, isFirefight, isConventional, isVague, language } from "../src/classify.ts";
 import { renderTerminal, toJson } from "../src/report.ts";
 import { renderMarkdown } from "../src/markdown.ts";
 import { renderHtml, webUrl, packData } from "../src/html.ts";
 import { main, parseArgs } from "../src/cli.ts";
+
+/**
+ * Windows keeps fresh files locked for a moment (virus scanning, git's
+ * file handles), so retry, and never fail a test over temp-dir cleanup.
+ */
+function rmrf(dir: string) {
+  try {
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+  } catch {
+    /* left for the OS to clean up */
+  }
+}
 
 const DAY = 86400;
 const NOW = Date.UTC(2026, 5, 1) / 1000;
@@ -98,6 +110,9 @@ test("classifiers: noise, tests, bots, fixes, firefighting", () => {
   assert.ok(!isFix("fix typo in README") && !isFix("docs: fix link") && !isFix("chore: fix lint"));
   assert.ok(isFirefight('Revert "feat: x"') && isFirefight("hotfix: login") && isFirefight("Roll back deploy"));
   assert.ok(!isFirefight("feat: add rollout flag"));
+  assert.ok(isFirefight("[internal] revert change merged accidentally") && isFirefight("fix: reverts commit abc1234 that broke CI"));
+  assert.ok(!isFirefight("Entangle Gesture revert commit with the corresponding Action commit"), "revert mid-sentence is not a revert");
+  assert.ok(!isFirefight("[Fiber] Fix state updates lost or rolled back after a discarded render"));
   assert.ok(isConventional("feat(ui)!: new nav") && !isConventional("Update stuff"));
   assert.ok(isVague("update") && isVague("wip") && !isVague("Handle empty arrays in parser"));
   assert.equal(language("a/b.tsx"), "TypeScript");
@@ -129,8 +144,15 @@ test("readHistory follows renames, skips merges, reads co-authors", async () => 
     assert.ok(snap.get("src/core.js")!.complexity > 0);
     assert.deepEqual(tags(dir).map((t) => t.name).sort(), ["v1.0.0", "v1.1.0"]);
   } finally {
-    fs.rmSync(dir, { recursive: true, force: true });
+    rmrf(dir);
   }
+});
+
+test("unquotePath decodes git's C-quoted paths", () => {
+  assert.equal(unquotePath("plain/file.js"), "plain/file.js");
+  assert.equal(unquotePath('"tab\\tname.txt"'), "tab\tname.txt");
+  assert.equal(unquotePath('"say \\"hi\\".md"'), 'say "hi".md');
+  assert.equal(unquotePath('"\\344\\270\\255.py"'), "中.py");
 });
 
 test("remote URLs and web links", () => {
@@ -193,7 +215,7 @@ test("analyze: hotspots, bugs, people, truck factor, coupling, firefighting", as
     assert.ok(read.evidence);
     assert.deepEqual(read.ask, ["Bob"]);
   } finally {
-    fs.rmSync(dir, { recursive: true, force: true });
+    rmrf(dir);
   }
 });
 
@@ -209,7 +231,7 @@ test("analyze: a dormant repo anchors its windows at the last commit", async () 
     assert.equal(a.churn[0].recent, 8);
     assert.ok(a.insights.some((i) => i.topic === "activity" && /Dormant/.test(i.text)));
   } finally {
-    fs.rmSync(dir, { recursive: true, force: true });
+    rmrf(dir);
   }
 });
 
@@ -250,7 +272,7 @@ test("renderers: terminal, markdown, json and html", async () => {
     const packed = packData(a, { ...meta, version: "0.0.0" });
     assert.equal(packed.files.path.length, packed.files.hot.length);
   } finally {
-    fs.rmSync(dir, { recursive: true, force: true });
+    rmrf(dir);
   }
 });
 
@@ -287,6 +309,6 @@ test("CLI writes json, markdown and an html file", async () => {
   } finally {
     console.log = log;
     process.stderr.write = err;
-    fs.rmSync(dir, { recursive: true, force: true });
+    rmrf(dir);
   }
 });

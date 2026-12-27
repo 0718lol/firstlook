@@ -96,7 +96,7 @@ export function readHistory(cwd: string, opts: { pathspec?: string[]; partial?: 
         return;
       }
       if (!line || !cur) return;
-      const parts = line.split("\t");
+      const parts = line.split("\t").map((s, k) => (k ? unquotePath(s) : s));
       const status = parts[0][0];
       if ((status === "R" || status === "C") && parts.length >= 3) {
         const to = resolveId(parts[2]);
@@ -162,7 +162,30 @@ export function indentComplexity(body: Buffer): number {
 
 /** Files at HEAD (root-relative). Trees only: safe on blobless clones. */
 export function headFiles(cwd: string): string[] {
-  return (tryGit(["ls-tree", "-r", "--name-only", "--full-tree", "HEAD"], cwd) ?? "").split("\n").filter(Boolean);
+  return (tryGit(["ls-tree", "-r", "--name-only", "--full-tree", "HEAD"], cwd) ?? "").split("\n").filter(Boolean).map(unquotePath);
+}
+
+/**
+ * git C-quotes paths with tabs, newlines, quotes or backslashes even with
+ * core.quotepath=off (`"tab\tname.txt"`); octal escapes are UTF-8 bytes.
+ */
+export function unquotePath(p: string): string {
+  if (p.length < 2 || p[0] !== '"' || p[p.length - 1] !== '"') return p;
+  const bytes: number[] = [];
+  const map: Record<string, number> = { a: 7, b: 8, f: 12, n: 10, r: 13, t: 9, v: 11, '"': 34, "\\": 92 };
+  for (let i = 1; i < p.length - 1; i++) {
+    const ch = p[i];
+    if (ch !== "\\") {
+      bytes.push(...Buffer.from(ch, "utf8"));
+      continue;
+    }
+    const next = p[++i];
+    if (/[0-7]/.test(next)) {
+      bytes.push(parseInt(p.slice(i, i + 3), 8));
+      i += 2;
+    } else bytes.push(map[next] ?? next.charCodeAt(0));
+  }
+  return Buffer.from(bytes).toString("utf8");
 }
 
 const MAX_BLOB = 1024 * 1024;
@@ -196,7 +219,8 @@ export async function snapshot(cwd: string, presentOnly = false): Promise<Map<st
   for (const line of tree.split("\n")) {
     const m = /^(\d+) blob ([0-9a-f]+)\t(.+)$/.exec(line);
     if (!m || m[1] === "120000" || m[1] === "160000") continue;
-    const [, , oid, file] = m;
+    const oid = m[2];
+    const file = unquotePath(m[3]);
     const size = present.get(oid);
     if (size === undefined) continue; // not fetched (too big for the snapshot clone)
     if (isBinaryPath(file) || size > MAX_BLOB || total + size > MAX_TOTAL) {
@@ -313,7 +337,13 @@ export async function cloneRemote(url: string, opts: { snapshot?: boolean; log?:
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "firstlook-"));
   const hist = path.join(dir, "history.git");
   const snap = path.join(dir, "head.git");
-  const cleanup = () => fs.rmSync(dir, { recursive: true, force: true });
+  const cleanup = () => {
+    try {
+      fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    } catch {
+      /* Windows may still hold a pack file; the OS cleans its temp dir */
+    }
+  };
   const clean = url.replace(/\/tree\/.*$/, "");
   opts.log?.(`cloning ${displayName(url)} (history + current files, no old file contents)…`);
   // how many tags the remote has, to decide later whether release-branch tags are missing
@@ -362,7 +392,8 @@ export function openLocal(target: string): Repo {
   const remote = tryGit(["config", "--get", "remote.origin.url"], top)?.trim();
   return {
     cwd: top,
-    name: (remote ? displayName(remote) : path.basename(top)) + (rel ? `/${rel}` : ""),
+    // a local or file:// origin says nothing useful; name it after the folder
+    name: (remote && !/^(?:file:|\/|\.|[A-Za-z]:[\\/])/.test(remote) ? displayName(remote) : path.basename(top)) + (rel ? `/${rel}` : ""),
     pathspec: rel ? [rel] : [],
     shallow,
     partial,

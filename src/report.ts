@@ -5,6 +5,7 @@ const wrap = (code: string) => (s: string) => (useColor ? `\x1b[${code}m${s}\x1b
 export const c = { red: wrap("31"), green: wrap("32"), yellow: wrap("33"), dim: wrap("2"), bold: wrap("1"), cyan: wrap("36"), magenta: wrap("35") };
 
 export const n = (x: number) => x.toLocaleString("en-US");
+export const plural = (x: number, word: string) => `${n(x)} ${word}${x === 1 ? "" : "s"}`;
 export const pct = (x: number) => `${Math.round(x * 100)}%`;
 export const date = (t: number) => new Date(t * 1000).toISOString().slice(0, 10);
 const month = (t: number) => new Date(t * 1000).toLocaleString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
@@ -64,8 +65,8 @@ export function renderTerminal(a: Analysis, meta: Meta): string {
   L.push(
     `  ${c.dim(
       [
-        `${n(a.totals.commits)} commits`,
-        `${n(a.totals.contributors)} contributors`,
+        plural(a.totals.commits, "commit"),
+        plural(a.totals.contributors, "contributor"),
         a.totals.lines ? `${kloc(a.totals.lines)} lines${langs ? ` (${langs})` : ""}` : `${n(a.totals.files)} files`,
         `${date(a.totals.first)} → ${date(a.totals.last)}`,
       ].join(" · "),

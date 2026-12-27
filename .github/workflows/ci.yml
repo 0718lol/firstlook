@@ -7,6 +7,11 @@ on:
 permissions:
   contents: read
 
+# a newer push makes the older run pointless
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   test:
     strategy:
@@ -23,3 +28,21 @@ jobs:
       - run: git config --global user.email ci@example.com && git config --global user.name ci
       - run: npm test
       - run: npm run test:pack
+
+  # the published package (plain JS in dist/) promises Node >= 20; building needs 22.18+
+  runtime-node20:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "22.18.0"
+      - run: npm run build
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "20"
+      - run: node --version
+      - run: node dist/cli.js --json > report.json && node -e "const j=require('./report.json'); if(!j.totals.commits) process.exit(1)"
+      - run: node dist/cli.js --html out.html && test -s out.html

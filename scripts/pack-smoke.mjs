@@ -76,5 +76,9 @@ try {
 
   console.log(`pack smoke test passed: ${tarball} → ${version}, ${json.totals.commits} commits analysed`);
 } finally {
-  rmSync(work, { recursive: true, force: true });
+  try {
+    rmSync(work, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+  } catch {
+    /* Windows can hold fresh files briefly; temp dirs get cleaned up anyway */
+  }
 }

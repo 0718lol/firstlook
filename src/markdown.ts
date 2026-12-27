@@ -1,5 +1,5 @@
 import { ago, type Analysis, type FileRow } from "./analyze.ts";
-import { date, kloc, n, pct, type Meta } from "./report.ts";
+import { date, kloc, n, pct, plural, type Meta } from "./report.ts";
 
 const ICON = { risk: "🔴", warn: "🟠", ok: "🟢", info: "⚪" } as const;
 const esc = (s: string) => s.replace(/\|/g, "\\|").replace(/`/g, "'");
@@ -23,7 +23,7 @@ export function renderMarkdown(a: Analysis, meta: Meta): string {
   L.push(`# firstlook: ${meta.name}${meta.scope?.length ? ` (${meta.scope.join(", ")})` : ""}`);
   L.push("");
   L.push(
-    `${n(a.totals.commits)} commits · ${n(a.totals.contributors)} contributors · ${a.totals.lines ? `${kloc(a.totals.lines)} lines · ` : ""}${date(a.totals.first)} → ${date(a.totals.last)} · window: last ${a.window.months} months${a.window.anchored ? " before the last commit" : ""}`,
+    `${plural(a.totals.commits, "commit")} · ${plural(a.totals.contributors, "contributor")} · ${a.totals.lines ? `${kloc(a.totals.lines)} lines · ` : ""}${date(a.totals.first)} → ${date(a.totals.last)} · window: last ${a.window.months} months${a.window.anchored ? " before the last commit" : ""}`,
   );
   L.push("");
   L.push("## At a glance");

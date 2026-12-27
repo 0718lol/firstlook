@@ -31,9 +31,13 @@ const FIX = /\b(?:fix(?:e[sd]|ing)?|bug(?:s|fix(?:es)?)?|broken|crash(?:es|ed|in
 const NOT_FIX = /\b(?:typos?|lint(?:ing)?|format(?:ting)?|whitespace|prefix|suffix|spelling|grammar|links?|docstrings?|comments?)\b|^(?:chore|docs|style|ci|build|test|refactor|perf)(?:\(.+?\))?!?:/i;
 export const isFix = (subject: string) => FIX.test(subject) && !NOT_FIX.test(subject);
 
-const FIRE = /^revert\b|\b(?:reverts?|reverted|reverting|hot-?fix(?:es)?|roll(?:ed)?[ -]?back|rollbacks?|emergency|urgent|incident)\b/i;
-export const isFirefight = (subject: string) => FIRE.test(subject);
-export const isRevert = (subject: string) => /^revert\b|\breverts?\b|\breverted\b/i.test(subject);
+// a revert leads the subject (after an optional "[area]" or "scope:" prefix) or names what it reverts;
+// "revert" in the middle of a sentence ("entangle the revert commit with…") is not one
+const REVERT = /^(?:\[[^\]]*\]\s*|[\w-]+(?:\([^)]*\))?!?:\s*)?(?:revert(?:s|ed|ing)?|roll(?:ed)?[ -]?back)\b|\b(?:reverts|reverted|reverting)\s+(?:commit|change|pr\b|#\d|"|'|`|[0-9a-f]{7,40}\b)/i;
+// rollbacks only count when they lead the subject (REVERT): "state was rolled back" describes a bug
+const HOT = /\b(?:hot-?fix(?:es)?|emergency|urgent|incident)\b/i;
+export const isRevert = (subject: string) => REVERT.test(subject);
+export const isFirefight = (subject: string) => REVERT.test(subject) || HOT.test(subject);
 
 const CONVENTIONAL = /^(?:feat|fix|chore|docs|style|refactor|perf|test|build|ci|revert)(?:\([^)]*\))?!?: \S/;
 export const isConventional = (subject: string) => CONVENTIONAL.test(subject);
