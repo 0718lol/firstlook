@@ -1,0 +1,46 @@
+{
+  "name": "firstlook",
+  "version": "0.1.0",
+  "description": "The git history report to read before the code: churn hotspots, bug clusters, bus factor, activity trend and firefighting, for any local repo or GitHub URL.",
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/0718lol/firstlook.git"
+  },
+  "bugs": {
+    "url": "https://github.com/0718lol/firstlook/issues"
+  },
+  "homepage": "https://github.com/0718lol/firstlook#readme",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "bin": {
+    "firstlook": "dist/cli.js"
+  },
+  "scripts": {
+    "start": "node src/cli.ts",
+    "build": "node scripts/build.mjs",
+    "prepack": "node scripts/build.mjs",
+    "test": "node --test tests/*.test.ts",
+    "test:pack": "node scripts/pack-smoke.mjs"
+  },
+  "keywords": [
+    "git",
+    "hotspots",
+    "churn",
+    "bus-factor",
+    "code-review",
+    "onboarding",
+    "technical-debt",
+    "codebase",
+    "audit",
+    "cli"
+  ],
+  "files": [
+    "dist",
+    "SKILL.md",
+    "README.md",
+    "LICENSE"
+  ]
+}
