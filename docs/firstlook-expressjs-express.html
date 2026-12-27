@@ -1,0 +1,1151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>firstlook · expressjs/express</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23f97316'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23fff'/%3E%3C/svg%3E">
+<style>:root {
+  --bg: #f7f7f5;
+  --panel: #ffffff;
+  --panel-2: #f1f1ee;
+  --line: #e4e4df;
+  --text: #1b1b18;
+  --muted: #6b6b63;
+  --faint: #a3a39a;
+  --accent: #ea580c;
+  --accent-soft: #fff1e6;
+  --risk: #dc2626;
+  --risk-soft: #fdecec;
+  --warn: #d97706;
+  --warn-soft: #fdf3e2;
+  --ok: #15803d;
+  --ok-soft: #e8f5ec;
+  --info: #57534e;
+  --info-soft: #efefec;
+  --blue: #2563eb;
+  --violet: #7c3aed;
+  --cool: #e7e5e0;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 1px 1px rgba(0, 0, 0, 0.03);
+  --radius: 12px;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "PingFang SC", "Noto Sans", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f0f0e;
+    --panel: #181816;
+    --panel-2: #20201d;
+    --line: #2c2c28;
+    --text: #ecece8;
+    --muted: #a3a39a;
+    --faint: #6b6b63;
+    --accent: #fb923c;
+    --accent-soft: #2a1a0e;
+    --risk: #f87171;
+    --risk-soft: #2b1414;
+    --warn: #fbbf24;
+    --warn-soft: #2a2110;
+    --ok: #4ade80;
+    --ok-soft: #10241a;
+    --info: #a8a29e;
+    --info-soft: #22221f;
+    --blue: #60a5fa;
+    --violet: #a78bfa;
+    --cool: #2a2a26;
+    --shadow: none;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f0f0e;
+  --panel: #181816;
+  --panel-2: #20201d;
+  --line: #2c2c28;
+  --text: #ecece8;
+  --muted: #a3a39a;
+  --faint: #6b6b63;
+  --accent: #fb923c;
+  --accent-soft: #2a1a0e;
+  --risk: #f87171;
+  --risk-soft: #2b1414;
+  --warn: #fbbf24;
+  --warn-soft: #2a2110;
+  --ok: #4ade80;
+  --ok-soft: #10241a;
+  --info: #a8a29e;
+  --info-soft: #22221f;
+  --blue: #60a5fa;
+  --violet: #a78bfa;
+  --cool: #2a2a26;
+  --shadow: none;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 2px; }
+code, .mono { font-family: var(--mono); font-size: 0.92em; }
+.num { font-variant-numeric: tabular-nums; }
+.muted { color: var(--muted); }
+.faint { color: var(--faint); }
+.loading { padding: 40px; color: var(--muted); }
+
+/* ── top bar ───────────────────────────────────────────────────────────── */
+.top { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 85%, transparent); backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid var(--line); }
+.top-inner { max-width: 1240px; margin: 0 auto; padding: 10px 24px; display: flex; align-items: center; gap: 18px; }
+.brand { font-weight: 650; letter-spacing: -0.01em; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.brand .dot { width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at center, #fff 0 28%, var(--accent) 30%); }
+.brand .repo { color: var(--muted); font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
+nav.toc { display: flex; gap: 2px; margin-left: auto; overflow-x: auto; scrollbar-width: none; }
+nav.toc a { padding: 5px 10px; border-radius: 8px; color: var(--muted); font-size: 13px; white-space: nowrap; }
+nav.toc a:hover, nav.toc a.on { background: var(--panel-2); color: var(--text); text-decoration: none; }
+.icon-btn { border: 1px solid var(--line); background: var(--panel); color: var(--muted); border-radius: 8px; height: 30px; min-width: 30px; cursor: pointer; font: inherit; font-size: 13px; padding: 0 8px; }
+.icon-btn:hover { color: var(--text); }
+
+main { max-width: 1240px; margin: 0 auto; padding: 28px 24px 80px; }
+
+/* ── hero ──────────────────────────────────────────────────────────────── */
+.hero { display: grid; grid-template-columns: 1fr; gap: 18px; margin-bottom: 26px; }
+.hero h1 { margin: 0; font-size: 30px; letter-spacing: -0.02em; line-height: 1.15; font-weight: 700; }
+.hero h1 a { color: inherit; }
+.hero .sub { color: var(--muted); margin-top: 6px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.stat { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; box-shadow: var(--shadow); }
+.stat .k { color: var(--muted); font-size: 12px; }
+.stat .v { font-size: 22px; font-weight: 650; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; margin-top: 2px; }
+.stat .v small { font-size: 13px; color: var(--muted); font-weight: 500; margin-left: 4px; }
+.langbar { display: flex; height: 8px; border-radius: 99px; overflow: hidden; background: var(--panel-2); }
+.langbar span { display: block; height: 100%; }
+.langs { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); margin-top: 8px; }
+.langs i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; vertical-align: 0; }
+.note { font-size: 12.5px; color: var(--warn); background: var(--warn-soft); border-radius: 8px; padding: 8px 12px; }
+
+/* ── insights ──────────────────────────────────────────────────────────── */
+.insights { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 10px; }
+.insight { display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: var(--radius); background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); cursor: default; }
+.insight[data-go] { cursor: pointer; }
+.insight[data-go]:hover { border-color: var(--faint); }
+.insight .badge { flex: none; width: 22px; height: 22px; border-radius: 7px; display: grid; place-items: center; font-size: 12px; font-weight: 700; }
+.insight.risk .badge { background: var(--risk-soft); color: var(--risk); }
+.insight.warn .badge { background: var(--warn-soft); color: var(--warn); }
+.insight.ok .badge { background: var(--ok-soft); color: var(--ok); }
+.insight.info .badge { background: var(--info-soft); color: var(--info); }
+.insight .t { font-size: 13.5px; }
+.insight .ev { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.45; }
+.insight .ev b { font-weight: 600; color: var(--faint); text-transform: uppercase; font-size: 10px; letter-spacing: .05em; margin-right: 4px; }
+#treemap .couple { pointer-events: none; }
+#treemap .cline { stroke: #2563eb; stroke-opacity: .75; stroke-linecap: round; }
+#treemap .cdot { fill: #fff; stroke: #2563eb; stroke-width: 2; }
+#treemap .cdot.me { fill: #2563eb; }
+.insight .topic { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--faint); margin-bottom: 1px; }
+
+/* ── sections & cards ──────────────────────────────────────────────────── */
+section { margin-top: 44px; }
+.sec-head { display: flex; align-items: flex-end; gap: 14px; margin-bottom: 14px; flex-wrap: wrap; }
+.sec-head h2 { margin: 0; font-size: 20px; letter-spacing: -0.015em; font-weight: 680; }
+.sec-head .n { color: var(--accent); font-family: var(--mono); font-size: 13px; margin-right: 8px; font-weight: 600; }
+.sec-head p { margin: 0; color: var(--muted); font-size: 13px; flex: 1 1 320px; }
+.sec-head .tools { margin-left: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+.card.pad { padding: 16px 18px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.grid3 { display: grid; grid-template-columns: minmax(0, 2.6fr) minmax(260px, 1fr); gap: 14px; }
+.grid2 > *, .grid3 > * { min-width: 0; }
+@media (max-width: 1100px) { .grid3 { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .grid2, .grid3 { grid-template-columns: 1fr; } nav.toc { display: none; } }
+.card h3 { margin: 0 0 10px; font-size: 13px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.explain { font-size: 12.5px; color: var(--muted); margin-top: 10px; }
+.explain b { color: var(--text); font-weight: 600; }
+
+/* segmented control */
+.seg { display: inline-flex; background: var(--panel-2); border-radius: 9px; padding: 2px; border: 1px solid var(--line); }
+.seg button { border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 12.5px; padding: 4px 10px; border-radius: 7px; cursor: pointer; white-space: nowrap; }
+.seg button.on { background: var(--panel); color: var(--text); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08); }
+input.search { border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 8px; height: 30px; padding: 0 10px; font: inherit; font-size: 13px; width: 200px; }
+input.search:focus { outline: 2px solid color-mix(in srgb, var(--accent) 40%, transparent); outline-offset: -1px; }
+label.chk { font-size: 12.5px; color: var(--muted); display: inline-flex; gap: 6px; align-items: center; cursor: pointer; user-select: none; }
+
+/* ── treemap ───────────────────────────────────────────────────────────── */
+.map-wrap { position: relative; }
+.crumbs { display: flex; flex-wrap: wrap; gap: 2px; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--line); font-size: 13px; min-height: 42px; }
+.crumbs a { padding: 2px 6px; border-radius: 6px; cursor: pointer; }
+.crumbs a:hover { background: var(--panel-2); text-decoration: none; }
+.crumbs .sep { color: var(--faint); }
+.crumbs .here { font-weight: 600; padding: 2px 6px; }
+.crumbs .meta { margin-left: auto; color: var(--muted); font-size: 12px; }
+#treemap { display: block; width: 100%; height: 560px; cursor: pointer; }
+#treemap text { pointer-events: none; font-family: var(--sans); }
+#treemap .dir-label { font-size: 11px; font-weight: 600; fill: var(--muted); }
+#treemap .file-label { font-size: 10.5px; fill: #1b1b18; }
+#treemap rect.file { stroke: var(--panel); stroke-width: 1; }
+#treemap rect.file:hover { stroke: var(--text); stroke-width: 1.5; }
+#treemap rect.dir { fill: none; stroke: var(--line); }
+#treemap rect.dirhead { fill: var(--panel-2); }
+#treemap rect.hl { stroke: var(--accent); stroke-width: 2.5; }
+#treemap .dim { opacity: 0.18; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; padding: 10px 14px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+.legend .ramp { display: inline-block; width: 140px; height: 8px; border-radius: 99px; vertical-align: middle; margin: 0 6px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+
+.tip { position: fixed; z-index: 50; pointer-events: none; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 12.5px; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.14); max-width: 360px; opacity: 0; transition: opacity 0.08s; }
+.tip.on { opacity: 1; }
+.tip .p { font-family: var(--mono); font-size: 12px; word-break: break-all; font-weight: 600; margin-bottom: 6px; }
+.tip table { border-collapse: collapse; width: 100%; }
+.tip td { padding: 1px 0; }
+.tip td:first-child { color: var(--muted); padding-right: 12px; }
+.tip td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ── tables ────────────────────────────────────────────────────────────── */
+.tbl-wrap { overflow-x: auto; }
+table.t { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.t th { text-align: right; font-weight: 600; color: var(--muted); font-size: 12px; padding: 9px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; user-select: none; }
+table.t th.l, table.t td.l { text-align: left; }
+table.t th[data-k] { cursor: pointer; }
+table.t th[data-k]:hover { color: var(--text); }
+table.t th.sorted::after { content: " ↓"; }
+table.t th.sorted.asc::after { content: " ↑"; }
+table.t td { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+table.t tr:last-child td { border-bottom: 0; }
+table.t tbody tr:hover td { background: var(--panel-2); }
+table.t td.path { font-family: var(--mono); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+td.path .dir { color: var(--faint); }
+.diamond { color: var(--risk); font-weight: 700; margin-left: 4px; }
+.pill { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 99px; background: var(--panel-2); color: var(--muted); margin-left: 6px; font-family: var(--sans); vertical-align: 1px; }
+.pill.risk { background: var(--risk-soft); color: var(--risk); }
+.pill.warn { background: var(--warn-soft); color: var(--warn); }
+.pill.ok { background: var(--ok-soft); color: var(--ok); }
+.hbar { display: inline-block; height: 6px; border-radius: 99px; background: var(--accent); vertical-align: middle; opacity: 0.85; }
+.hbar.blue { background: var(--blue); }
+.hbar.violet { background: var(--violet); }
+.hbar.risk { background: var(--risk); }
+.hbar-track { display: inline-block; width: 90px; height: 6px; border-radius: 99px; background: var(--panel-2); vertical-align: middle; margin-right: 8px; position: relative; overflow: hidden; }
+.hbar-track > span { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; background: var(--accent); }
+.tabs { display: flex; gap: 4px; padding: 8px 10px 0; border-bottom: 1px solid var(--line); }
+.tabs button { border: 0; background: transparent; font: inherit; font-size: 13px; color: var(--muted); padding: 8px 10px; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.tabs button.on { color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }
+.risky-list { display: grid; gap: 8px; }
+.risky-item { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 10px; background: var(--risk-soft); }
+.risky-item .p { font-family: var(--mono); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.risky-item .s { font-size: 12px; color: var(--muted); white-space: nowrap; text-align: right; line-height: 1.35; }
+.risky-item .p b { font-weight: 600; }
+.risky-item .p .d { display: block; font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; direction: rtl; text-align: left; }
+
+/* ── charts ────────────────────────────────────────────────────────────── */
+.chart { width: 100%; display: block; }
+.chart .axis text { font-size: 10.5px; fill: var(--faint); font-family: var(--sans); }
+.chart .axis line, .chart .grid line { stroke: var(--line); }
+.chart .bar { fill: var(--accent); opacity: 0.85; }
+.chart .bar:hover, .chart .bar.on { opacity: 1; fill: color-mix(in srgb, var(--accent) 80%, var(--text)); }
+.chart .authors { fill: none; stroke: var(--violet); stroke-width: 1.6; }
+.chart .tagmark { stroke: var(--blue); stroke-width: 1; opacity: 0.5; }
+.chart .firemark { fill: var(--risk); }
+.chart .hover-line { stroke: var(--faint); stroke-dasharray: 2 3; }
+.chart-legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); margin-top: 8px; flex-wrap: wrap; }
+.chart-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+
+/* ── people ────────────────────────────────────────────────────────────── */
+.tf { display: flex; gap: 18px; align-items: center; }
+.tf .big { font-size: 56px; font-weight: 750; letter-spacing: -0.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+.tf .big.risk { color: var(--risk); }
+.tf .big.warn { color: var(--warn); }
+.tf .big.ok { color: var(--ok); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.chip { font-size: 12px; padding: 3px 9px; border-radius: 99px; background: var(--panel-2); border: 1px solid var(--line); }
+.chip.gone { text-decoration: line-through; color: var(--muted); }
+.spark { vertical-align: middle; }
+.spark rect { fill: var(--accent); }
+.status { font-size: 11.5px; }
+.status.gone { color: var(--faint); }
+.status.active { color: var(--ok); }
+.status.quiet { color: var(--warn); }
+.avatar { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-size: 10px; font-weight: 700; color: #fff; margin-right: 8px; vertical-align: middle; flex: none; }
+td.name { text-align: left; max-width: 240px; overflow: hidden; text-overflow: ellipsis; }
+
+/* ── coupling ──────────────────────────────────────────────────────────── */
+.couple { display: grid; grid-template-columns: 52px 1fr; gap: 6px 14px; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+.couple:last-child { border-bottom: 0; }
+.couple .deg { font-weight: 650; font-variant-numeric: tabular-nums; text-align: right; }
+.couple .files { font-family: var(--mono); font-size: 12.5px; display: grid; gap: 2px; min-width: 0; }
+.couple .files div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.couple .meta { grid-column: 2; font-size: 12px; color: var(--muted); }
+
+/* ── misc lists ────────────────────────────────────────────────────────── */
+.fire { display: grid; grid-template-columns: 92px 1fr; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+.fire:last-child { border-bottom: 0; }
+.fire .d { color: var(--muted); font-variant-numeric: tabular-nums; }
+.kv { display: grid; grid-template-columns: 1fr auto; gap: 6px 14px; font-size: 13px; }
+.kv .v { font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; }
+.agebars { display: grid; gap: 6px; }
+.agebar { display: grid; grid-template-columns: 96px 1fr 50px; gap: 10px; align-items: center; font-size: 12.5px; }
+.agebar .track { height: 10px; background: var(--panel-2); border-radius: 99px; overflow: hidden; }
+.agebar .track span { display: block; height: 100%; border-radius: 99px; }
+.agebar .v { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+details.method { margin-top: 44px; }
+details.method summary { cursor: pointer; font-weight: 600; color: var(--muted); }
+details.method dl { display: grid; grid-template-columns: 180px 1fr; gap: 8px 18px; font-size: 13px; color: var(--muted); }
+details.method dt { color: var(--text); font-weight: 600; }
+details.method dd { margin: 0; }
+footer { margin-top: 40px; color: var(--faint); font-size: 12px; display: flex; gap: 12px; flex-wrap: wrap; }
+.empty { color: var(--muted); font-size: 13px; padding: 14px; }
+
+@media print {
+  .top, .tools, .icon-btn { display: none !important; }
+  body { background: #fff; }
+  .card, .stat, .insight { box-shadow: none; break-inside: avoid; }
+  #treemap { height: 440px; }
+}
+</style>
+</head>
+<body>
+<div id="app" class="loading">Loading report…</div>
+<noscript>This report needs JavaScript. Run <code>firstlook --md</code> for a static version.</noscript>
+<script type="application/json" id="data">{"version":"0.2.0","repo":"expressjs/express","web":"https://github.com/expressjs/express","blob":"https://github.com/expressjs/express/blob/HEAD/","scope":[],"shallow":false,"generated":"2026-12-27T09:45:33.808Z","now":1798364733,"totals":{"commits":5701,"merges":485,"bots":56,"contributors":393,"first":1246042578,"last":1793650526,"fixCommits":533,"files":216,"lines":23331},"window":{"from":1766828733,"to":1798364733,"months":12,"anchored":false},"insights":[{"level":"risk","topic":"hotspot","text":"Read first: lib/response.js. 9 commits and 2 bug fixes in 12 months (+2 more files that keep breaking)","evidence":"top 20 by change frequency × complexity and by recency-weighted bug fixes; 1,050 lines","ask":["Sebastian Beltran (most active on it lately)"]},{"level":"warn","topic":"people","text":"Truck factor 2: visionmedia and Douglas Christopher Wilson hold most of the knowledge (both have left)","evidence":"Avelino et al. degree-of-authorship over 210 files; removing them leaves 80% without an author","ask":[]},{"level":"risk","topic":"people","text":"The original authors are gone: 98% of files were mainly written by people with no commit in 12 months; today's maintainers inherited them","evidence":"visionmedia wrote 62% of all commits and left 12.8y ago","ask":[]},{"level":"warn","topic":"knowledge","text":"32% of the code is abandoned: its authors left and nobody still active has touched it (150 files)","evidence":"most of it in test/ (25% abandoned)","caveat":"old, finished code can be fine; it matters when you need to change it"},{"level":"ok","topic":"activity","text":"Steady: 40 commits in the last 6 months vs 49 before, 18 active people"},{"level":"ok","topic":"firefighting","text":"1 revert / hotfix in 12 months: normal"}],"people":[{"name":"visionmedia","commits":3527,"share":0.6177964617270976,"recent":0,"recentShare":0,"first":1246042578,"last":1392852579,"departed":true,"files":125,"lines":14999,"monthly":[40,137,0,0,6,37,392,90,94,213,119,32,33,382,102,64,132,77,77,25,41,232,73,89,41,99,50,9,59,208,49,4,74,17,118,36,55,34,26,17,18,12,5,11,5,1,24,15,12,8,12,10,3,4,2,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"name":"Douglas Christopher Wilson","commits":1161,"share":0.20336311087756173,"recent":0,"recentShare":0,"first":1397158669,"last":1698890917,"departed":true,"files":77,"lines":11253,"monthly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,24,95,77,93,76,61,50,33,10,48,31,31,2,21,35,32,3,0,0,8,8,13,1,0,0,16,17,0,0,0,0,0,5,18,26,21,3,8,2,5,12,37,7,0,0,12,5,5,0,0,3,1,0,11,7,0,0,0,0,0,7,29,0,0,3,0,0,4,0,4,4,3,1,0,0,0,0,0,2,1,2,1,0,0,0,0,0,2,1,2,1,3,15,1,41,11,17,5,0,0,4,0,6,0,0,0,8,4,2,0,0,0,3,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"name":"Jonathan Ong","commits":65,"share":0.011385531616745489,"recent":0,"recentShare":0,"first":1379403323,"last":1402009858,"departed":true,"files":1,"lines":299,"monthly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,20,2,5,5,3,26,2,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"name":"Ulises Gascon","commits":57,"share":0.009984235417761429,"recent":2,"recentShare":0.08695652173913043,"first":1580921811,"last":1791550066,"departed":false,"files":4,"lines":245,"monthly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,9,1,6,3,0,1,3,5,6,1,0,1,4,7,0,0,1,0,1,0,0,1,3,0,0,0,0,0,0,0,0,1,1,0,0]},{"name":"Roman Shtylman","commits":54,"share":0.009458749343142408,"recent":0,"recentShare":0,"first":1300677724,"last":1399923954,"departed":true,"files":2,"lines":471,"monthly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,1,0,0,0,2,1,15,10,17,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"name":"Aaron Heckmann","commits":52,"share":0.009108425293396392,"recent":0,"recentShare":0,"first":1264212798,"last":1302813775,"departed":true,"files":0,"lines":0,"monthly":[0,0,0,0,0,0,0,1,5,19,6,6,6,3,0,2,0,0,0,0,0,3,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"name":"Wes","commits":49,"share":0.008582939218777369,"recent":0,"recentShare":0,"first":1487626353,"last":1743124407,"departed":true,"files":1,"lines":11,"monthly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,15,0,0,0,0,7,6,0,1,0,1,3,6,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"name":"Sebastian Beltran","commits":38,"share":0.006656156945174286,"recent":3,"recentShare":0.13043478260869565,"first":1724006271,"last":1792790468,"departed":false,"files":2,"lines":33,"monthly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,5,1,1,1,0,4,1,0,1,3,1,0,0,2,0,6,3,1,0,0,4,2,0,0,1,0,0]},{"name":"csausdev","commits":32,"share":0.005605184795936241,"recent":0,"recentShare":0,"first":1258872300,"last":1259662670,"departed":true,"files":0,"lines":0,"monthly":[0,0,0,0,0,28,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"name":"Jon Church","commits":24,"share":0.004203888596952181,"recent":0,"recentShare":0,"first":1584781456,"last":1767653483,"departed":false,"files":0,"lines":0,"monthly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,7,1,3,3,2,1,2,0,1,0,0,0,0,0,1,0,1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0]},{"name":"Blake Embrey","commits":21,"share":0.0036784025223331584,"recent":0,"recentShare":0,"first":1394471619,"last":1781577922,"departed":false,"files":0,"lines":0,"monthly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,1,3,0,0,1,2,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0]},{"name":"Robert Sköld","commits":21,"share":0.0036784025223331584,"recent":0,"recentShare":0,"first":1323549723,"last":1324248485,"departed":true,"files":8,"lines":496,"monthly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,21,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"name":"Chris de Almeida","commits":18,"share":0.0031529164477141357,"recent":0,"recentShare":0,"first":1711468871,"last":1764799689,"departed":true,"files":2,"lines":105,"monthly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,1,0,3,2,2,2,2,0,0,0,0,1,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0]},{"name":"Phillip Barta","commits":18,"share":0.0031529164477141357,"recent":1,"recentShare":0.043478260869565216,"first":1729621346,"last":1788872854,"departed":false,"files":1,"lines":72,"monthly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,3,0,1,5,2,0,2,0,0,0,0,1,1,0,0,1,0,0,0,0,0,0,1,0,0,0]},{"name":"ciaranj","commits":16,"share":0.0028025923979681207,"recent":0,"recentShare":0,"first":1260998517,"last":1270890364,"departed":true,"files":0,"lines":0,"monthly":[0,0,0,0,0,0,5,1,0,8,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"name":"Shivam Sharma","commits":9,"share":0.0015764582238570678,"recent":0,"recentShare":0,"first":1741729859,"last":1779028992,"departed":false,"files":0,"lines":0,"monthly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,1,1,3,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,0]},{"name":"Jamie Barton","commits":8,"share":0.0014012961989840604,"recent":0,"recentShare":0,"first":1488114755,"last":1490345583,"departed":true,"files":9,"lines":154,"monthly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"name":"Michael Ahlers","commits":8,"share":0.0014012961989840604,"recent":0,"recentShare":0,"first":1361729449,"last":1361750057,"departed":true,"files":0,"lines":0,"monthly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,8,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"name":"Rand McKinney","commits":8,"share":0.0014012961989840604,"recent":0,"recentShare":0,"first":1447450509,"last":1729447823,"departed":true,"files":0,"lines":0,"monthly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,1,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"name":"marco-ippolito","commits":7,"share":0.0012261341741110527,"recent":0,"recentShare":0,"first":1711453048,"last":1711468890,"departed":true,"files":0,"lines":0,"monthly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,7,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"name":"Rakesh Bisht","commits":7,"share":0.0012261341741110527,"recent":0,"recentShare":0,"first":1675436679,"last":1677917880,"departed":true,"files":0,"lines":0,"monthly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,6,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"name":"Aravind Nair","commits":6,"share":0.0010509721492380452,"recent":0,"recentShare":0,"first":1619118606,"last":1708415067,"departed":true,"files":0,"lines":0,"monthly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"name":"Greg Methvin","commits":6,"share":0.0010509721492380452,"recent":0,"recentShare":0,"first":1353468176,"last":1376691435,"departed":true,"files":0,"lines":0,"monthly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,4,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"name":"Guillermo Rauch","commits":6,"share":0.0010509721492380452,"recent":0,"recentShare":0,"first":1269569863,"last":1356715475,"departed":true,"files":0,"lines":0,"monthly":[0,0,0,0,0,0,0,0,0,2,0,2,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"name":"Hashen","commits":6,"share":0.0010509721492380452,"recent":0,"recentShare":0,"first":1647786493,"last":1650995594,"departed":true,"files":0,"lines":0,"monthly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"name":"Mike Tunnicliffe","commits":6,"share":0.0010509721492380452,"recent":0,"recentShare":0,"first":1455557135,"last":1457961060,"departed":true,"files":0,"lines":0,"monthly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"name":"3imed-jaberi","commits":5,"share":0.0008758101243650377,"recent":0,"recentShare":0,"first":1593747539,"last":1610471177,"departed":true,"files":0,"lines":0,"monthly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"name":"Fernando Silveira","commits":5,"share":0.0008758101243650377,"recent":0,"recentShare":0,"first":1398092914,"last":1398220669,"departed":true,"files":0,"lines":0,"monthly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"name":"Owen Luke","commits":5,"share":0.0008758101243650377,"recent":0,"recentShare":0,"first":1495008049,"last":1495124308,"departed":true,"files":0,"lines":0,"monthly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"name":"chainhelen","commits":4,"share":0.0007006480994920302,"recent":0,"recentShare":0,"first":1488739462,"last":1507689731,"departed":true,"files":0,"lines":0,"monthly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"name":"Eduardo Sorribas","commits":4,"share":0.0007006480994920302,"recent":0,"recentShare":0,"first":1378518243,"last":1378622092,"departed":true,"files":0,"lines":0,"monthly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"name":"Evan Hahn","commits":4,"share":0.0007006480994920302,"recent":0,"recentShare":0,"first":1368812241,"last":1647538453,"departed":true,"files":0,"lines":0,"monthly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"name":"Fishrock123","commits":4,"share":0.0007006480994920302,"recent":0,"recentShare":0,"first":1404501019,"last":1429288887,"departed":true,"files":0,"lines":0,"monthly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,2,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"name":"Jérémy Lal","commits":4,"share":0.0007006480994920302,"recent":0,"recentShare":0,"first":1383349172,"last":1383352187,"departed":true,"files":0,"lines":0,"monthly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"name":"krzysdz","commits":4,"share":0.0007006480994920302,"recent":2,"recentShare":0.08695652173913043,"first":1715202131,"last":1791563078,"departed":false,"files":1,"lines":78,"monthly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1,1,0,0]},{"name":"Yogi","commits":4,"share":0.0007006480994920302,"recent":0,"recentShare":0,"first":1592273890,"last":1592274246,"departed":true,"files":0,"lines":0,"monthly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"name":"Arnaud Benhamdine","commits":3,"share":0.0005254860746190226,"recent":0,"recentShare":0,"first":1667338451,"last":1677158337,"departed":true,"files":0,"lines":0,"monthly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"name":"Ayoub Mabrouk","commits":3,"share":0.0005254860746190226,"recent":0,"recentShare":0,"first":1738666788,"last":1769914418,"departed":false,"files":0,"lines":0,"monthly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0]},{"name":"Carlos Serrano","commits":3,"share":0.0005254860746190226,"recent":0,"recentShare":0,"first":1723908025,"last":1724447416,"departed":true,"files":0,"lines":0,"monthly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"name":"Dav Glass","commits":3,"share":0.0005254860746190226,"recent":0,"recentShare":0,"first":1286825657,"last":1286913161,"departed":true,"files":0,"lines":0,"monthly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"name":"Mert Can Altin","commits":3,"share":0.0005254860746190226,"recent":0,"recentShare":0,"first":1714860953,"last":1743118998,"departed":true,"files":0,"lines":0,"monthly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"name":"Min-su Ok","commits":3,"share":0.0005254860746190226,"recent":0,"recentShare":0,"first":1339667086,"last":1339993071,"departed":true,"files":0,"lines":0,"monthly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"name":"Nadav Ivgi","commits":3,"share":0.0005254860746190226,"recent":0,"recentShare":0,"first":1360321087,"last":1520921646,"departed":true,"files":0,"lines":0,"monthly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"name":"Nick Poulden","commits":3,"share":0.0005254860746190226,"recent":0,"recentShare":0,"first":1273084961,"last":1280937112,"departed":true,"files":0,"lines":0,"monthly":[0,0,0,0,0,0,0,0,0,0,0,2,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"name":"Oliver Salzburg","commits":3,"share":0.0005254860746190226,"recent":0,"recentShare":0,"first":1388854227,"last":1388869519,"departed":true,"files":0,"lines":0,"monthly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"name":"riadh","commits":3,"share":0.0005254860746190226,"recent":0,"recentShare":0,"first":1341255950,"last":1341420708,"departed":true,"files":0,"lines":0,"monthly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"name":"riadhchtara","commits":3,"share":0.0005254860746190226,"recent":0,"recentShare":0,"first":1341400780,"last":1341589999,"departed":true,"files":0,"lines":0,"monthly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"name":"S M Mahmudul Hasan","commits":3,"share":0.0005254860746190226,"recent":0,"recentShare":0,"first":1721249043,"last":1724455032,"departed":true,"files":0,"lines":0,"monthly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"name":"sakateka","commits":3,"share":0.0005254860746190226,"recent":0,"recentShare":0,"first":1349425391,"last":1349782580,"departed":true,"files":2,"lines":22,"monthly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"name":"AbdelMonaam Aouini","commits":2,"share":0.0003503240497460151,"recent":0,"recentShare":0,"first":1736369136,"last":1767796894,"departed":false,"files":0,"lines":0,"monthly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0]},{"name":"agchou","commits":2,"share":0.0003503240497460151,"recent":0,"recentShare":0,"first":1395786184,"last":1395936927,"departed":true,"files":0,"lines":0,"monthly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"name":"Agung Jati","commits":2,"share":0.0003503240497460151,"recent":0,"recentShare":0,"first":1739378839,"last":1739465090,"departed":true,"files":0,"lines":0,"monthly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"name":"Alberto Leal","commits":2,"share":0.0003503240497460151,"recent":0,"recentShare":0,"first":1399055589,"last":1399055589,"departed":true,"files":0,"lines":0,"monthly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"name":"Ángel Sanz","commits":2,"share":0.0003503240497460151,"recent":0,"recentShare":0,"first":1438636898,"last":1438640934,"departed":true,"files":0,"lines":0,"monthly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"name":"Anna Bocharova","commits":2,"share":0.0003503240497460151,"recent":0,"recentShare":0,"first":1724445447,"last":1724445553,"departed":true,"files":0,"lines":0,"monthly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"name":"Ashley Streb","commits":2,"share":0.0003503240497460151,"recent":0,"recentShare":0,"first":1405697596,"last":1405697596,"departed":true,"files":0,"lines":0,"monthly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"name":"Ben Atkin","commits":2,"share":0.0003503240497460151,"recent":0,"recentShare":0,"first":1336369746,"last":1336416701,"departed":true,"files":0,"lines":0,"monthly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"name":"Ben Weaver","commits":2,"share":0.0003503240497460151,"recent":0,"recentShare":0,"first":1300137823,"last":1300142378,"departed":true,"files":0,"lines":0,"monthly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"name":"Benny Wong","commits":2,"share":0.0003503240497460151,"recent":0,"recentShare":0,"first":1273123235,"last":1273168790,"departed":true,"files":0,"lines":0,"monthly":[0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{"name":"Bhavya Dhiman","commits":2,"share":0.0003503240497460151,"recent":1,"recentShare":0.043478260869565216,"first":1730023833,"last":1792790468,"departed":false,"files":1,"lines":12,"monthly":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0]},{"name":"bjohansebas","commits":2,"share":0.0003503240497460151,"recent":0,"recentShare":0,"first":1757860772,"last":1769914418,"departed":false,"files":0,"lines":0,"monthly":[]},{"name":"Brian McKinney","commits":2,"share":0.0003503240497460151,"recent":0,"recentShare":0,"first":1273533522,"last":1274230381,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Christoph Walcher","commits":2,"share":0.0003503240497460151,"recent":0,"recentShare":0,"first":1343107096,"last":1368395032,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Daniel Shaw","commits":2,"share":0.0003503240497460151,"recent":0,"recentShare":0,"first":1303257553,"last":1303259497,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Dave Hoover","commits":2,"share":0.0003503240497460151,"recent":0,"recentShare":0,"first":1310242755,"last":1310242755,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Dave Tashner","commits":2,"share":0.0003503240497460151,"recent":1,"recentShare":0.043478260869565216,"first":1771729868,"last":1790645698,"departed":false,"files":0,"lines":0,"monthly":[]},{"name":"Doug Patti","commits":2,"share":0.0003503240497460151,"recent":0,"recentShare":0,"first":1388685923,"last":1388685923,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Dustin Popp","commits":2,"share":0.0003503240497460151,"recent":0,"recentShare":0,"first":1738778739,"last":1739374690,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Eivind Fjeldstad","commits":2,"share":0.0003503240497460151,"recent":0,"recentShare":0,"first":1329060201,"last":1329060392,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Eric Ferraiuolo","commits":2,"share":0.0003503240497460151,"recent":0,"recentShare":0,"first":1357872084,"last":1359006955,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Felix Bünemann","commits":2,"share":0.0003503240497460151,"recent":0,"recentShare":0,"first":1526420717,"last":1526488026,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Gireesh Punathil","commits":2,"share":0.0003503240497460151,"recent":0,"recentShare":0,"first":1576168125,"last":1583743349,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Hack Sparrow","commits":2,"share":0.0003503240497460151,"recent":0,"recentShare":0,"first":1366737815,"last":1375628528,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Hrvoje Šimić","commits":2,"share":0.0003503240497460151,"recent":0,"recentShare":0,"first":1506434453,"last":1506518223,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Hunter Loftis","commits":2,"share":0.0003503240497460151,"recent":0,"recentShare":0,"first":1293049956,"last":1293050000,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Hussein Mohamed","commits":2,"share":0.0003503240497460151,"recent":0,"recentShare":0,"first":1618172936,"last":1618174192,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Íñigo Marquínez Prado","commits":2,"share":0.0003503240497460151,"recent":0,"recentShare":0,"first":1712768032,"last":1713359587,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"isaacs","commits":2,"share":0.0003503240497460151,"recent":0,"recentShare":0,"first":1276674859,"last":1349795676,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Jake Gordon","commits":2,"share":0.0003503240497460151,"recent":0,"recentShare":0,"first":1307880325,"last":1307901592,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Jean Burellier","commits":2,"share":0.0003503240497460151,"recent":0,"recentShare":0,"first":1758777645,"last":1779028930,"departed":false,"files":0,"lines":0,"monthly":[]},{"name":"Jon Jenkins","commits":2,"share":0.0003503240497460151,"recent":0,"recentShare":0,"first":1375565595,"last":1375638410,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Jon Koops","commits":2,"share":0.0003503240497460151,"recent":0,"recentShare":0,"first":1733133816,"last":1735801230,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Juan José Arboleda","commits":2,"share":0.0003503240497460151,"recent":0,"recentShare":0,"first":1633221221,"last":1739475571,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"KoyamaSohei","commits":2,"share":0.0003503240497460151,"recent":0,"recentShare":0,"first":1576215536,"last":1576215663,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Kris Kalavantavanich","commits":2,"share":0.0003503240497460151,"recent":0,"recentShare":0,"first":1638692080,"last":1638692126,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Lazizbek Ergashev","commits":2,"share":0.0003503240497460151,"recent":2,"recentShare":0.08695652173913043,"first":1790601904,"last":1793650526,"departed":false,"files":0,"lines":0,"monthly":[]},{"name":"lemmy","commits":2,"share":0.0003503240497460151,"recent":0,"recentShare":0,"first":1409934859,"last":1410024917,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Linus Unnebäck","commits":2,"share":0.0003503240497460151,"recent":0,"recentShare":0,"first":1462437280,"last":1530088856,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Matheus Azzi","commits":2,"share":0.0003503240497460151,"recent":0,"recentShare":0,"first":1388891678,"last":1388891678,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Matt Copperwaite","commits":2,"share":0.0003503240497460151,"recent":0,"recentShare":0,"first":1387539571,"last":1387647299,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Max Riveiro","commits":2,"share":0.0003503240497460151,"recent":0,"recentShare":0,"first":1353276920,"last":1354754932,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Monaam Aouini","commits":2,"share":0.0003503240497460151,"recent":0,"recentShare":0,"first":1736369136,"last":1767796894,"departed":false,"files":0,"lines":0,"monthly":[]},{"name":"Nicholas Kinsey","commits":2,"share":0.0003503240497460151,"recent":0,"recentShare":0,"first":1336141973,"last":1346786437,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Noritaka Kobayashi","commits":2,"share":0.0003503240497460151,"recent":1,"recentShare":0.043478260869565216,"first":1748335010,"last":1791561270,"departed":false,"files":0,"lines":0,"monthly":[]},{"name":"Phat","commits":2,"share":0.0003503240497460151,"recent":0,"recentShare":0,"first":1426330367,"last":1427026908,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Pierre Matri","commits":2,"share":0.0003503240497460151,"recent":0,"recentShare":0,"first":1335095390,"last":1335096373,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Randy Merrill","commits":2,"share":0.0003503240497460151,"recent":0,"recentShare":0,"first":1334151780,"last":1334152454,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Rodion Abdurakhimov","commits":2,"share":0.0003503240497460151,"recent":0,"recentShare":0,"first":1595159470,"last":1596182538,"departed":true,"files":1,"lines":29,"monthly":[]},{"name":"Sean Soong","commits":2,"share":0.0003503240497460151,"recent":0,"recentShare":0,"first":1349681074,"last":1349780118,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Steve Bartnesky","commits":2,"share":0.0003503240497460151,"recent":0,"recentShare":0,"first":1367243992,"last":1367244749,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Tiago Relvao","commits":2,"share":0.0003503240497460151,"recent":0,"recentShare":0,"first":1398678891,"last":1398678891,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Young Jae Sim","commits":2,"share":0.0003503240497460151,"recent":0,"recentShare":0,"first":1405526190,"last":1449077245,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"8bitDesigner","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1303945899,"last":1303945899,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Aalaap Ghag","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1606623076,"last":1606623076,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Aaron Clover","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1500549844,"last":1500549844,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Abderrahmenla","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1620777030,"last":1620777030,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Abdul Rauf","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1666184706,"last":1666184706,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Abhinav Das","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1665169362,"last":1665169362,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Adam Sanderson","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1262827969,"last":1262827969,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Aditya Srivastava","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1548159277,"last":1548159277,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Adrian Olaru","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1336828742,"last":1336828742,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"AkaHarshit","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1769914277,"last":1769914277,"departed":false,"files":0,"lines":0,"monthly":[]},{"name":"alberto barboza","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1626021716,"last":1626021716,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Alejandro Estrada","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1516583687,"last":1516583687,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Alex Dixon","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1426812876,"last":1426812876,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Alex Kocharin","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1386802156,"last":1386802156,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Alex Upadhyay","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1413594767,"last":1413594767,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Alex Weeks","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1355943197,"last":1355943197,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Alexander Belov","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1593207769,"last":1593207769,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Alexander Cerutti","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1737232668,"last":1737232668,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Alexander Marenin","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1432825745,"last":1432825745,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Alexander Pirsig","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1353498247,"last":1353498247,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Alexander Shemetovsky","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1440525785,"last":1440525785,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Alexandru Dragomir","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1653061784,"last":1653061784,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Alexey Kucherenko","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1361533962,"last":1361533962,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Alvin Smith","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1543478575,"last":1543478575,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Amir Abu Shareb","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1366548102,"last":1366548102,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Amit Zur","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1533703320,"last":1533703320,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Andrea Giammarchi","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1398211374,"last":1398211374,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Andrea Polverino","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1739550053,"last":1739550053,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Andreas Kohn","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1527364695,"last":1527364695,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Andrew Heaney","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1628157095,"last":1628157095,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Andrii Kostenko","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1320002405,"last":1320002405,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Andy","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1638002771,"last":1638002771,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Andy Fleming","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1455056732,"last":1455056732,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Andy Hiew","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1333145111,"last":1333145111,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Andy VanWagoner","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1397963771,"last":1397963771,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"apeltop","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1646033886,"last":1646033886,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Aria Stewart","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1414553943,"last":1414553943,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Arpad Borsos","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1311849134,"last":1311849134,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"asaf david","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1490965048,"last":1490965048,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Ashish Sharma","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1744336663,"last":1744336663,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Ashwin Purohit","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1311638543,"last":1311638543,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Atharva","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1377342884,"last":1377342884,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Austin Scriver","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1543287647,"last":1543287647,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Ayush Shukla","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1774931963,"last":1774931963,"departed":false,"files":0,"lines":0,"monthly":[]},{"name":"Behcet Uyar","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1432933995,"last":1432933995,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Ben Edmunds","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1335294317,"last":1335294317,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Ben Lewis","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1385645781,"last":1385645781,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Benjamin Hanes","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1367436314,"last":1367436314,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Benjamin Tan","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1456093355,"last":1456093355,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Benjen","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1333640276,"last":1333640276,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Bent Cardan","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1387821801,"last":1387821801,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Bernice Wu","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1768577341,"last":1768577341,"departed":false,"files":0,"lines":0,"monthly":[]},{"name":"Bessie Chan","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1413057899,"last":1413057899,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Brendan Ashworth","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1435217419,"last":1435217419,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Brian J Brennan","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1334594631,"last":1334594631,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"caioagiani","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1643943297,"last":1643943297,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Candid Dauth","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1364689714,"last":1364689714,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Caridy Patino","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1365872030,"last":1365872030,"departed":true,"files":2,"lines":101,"monthly":[]},{"name":"Carlos Souza","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1403543967,"last":1403543967,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"ChALkeR","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1447398280,"last":1447398280,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Chang Wang","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1519951065,"last":1519951065,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Charles Holbrow","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1373758322,"last":1373758322,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"chirag04","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1382696125,"last":1382696125,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Chris Andrejewski","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1397607143,"last":1397607143,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Chris Barth","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1555593153,"last":1555593153,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Chris Z","commits":1,"share":0.00017516202487300754,"recent":1,"recentShare":0.043478260869565216,"first":1791313064,"last":1791313064,"departed":false,"files":0,"lines":0,"monthly":[]},{"name":"Christine Belzie","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1715202131,"last":1715202131,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"christof louw","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1690448778,"last":1690448778,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Ciro Santilli","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1549359586,"last":1549359586,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"cjihrig","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1378138201,"last":1378138201,"departed":true,"files":1,"lines":90,"monthly":[]},{"name":"Colin Richardson","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1493319098,"last":1493319098,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"colynb","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1367450849,"last":1367450849,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"ctide","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1311720950,"last":1311720950,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"cui fliter","commits":1,"share":0.00017516202487300754,"recent":1,"recentShare":0.043478260869565216,"first":1789494746,"last":1789494746,"departed":false,"files":0,"lines":0,"monthly":[]},{"name":"cyphercodes","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1781456554,"last":1781456554,"departed":false,"files":0,"lines":0,"monthly":[]},{"name":"Czarek","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1523780943,"last":1523780943,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Dan Neumann","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1339046265,"last":1339046265,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Daniel Tschinder","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1506590752,"last":1506590752,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Daniel Walasek","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1501929765,"last":1501929765,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Darren Torpey","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1304507680,"last":1304507680,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"David Wood","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1507578066,"last":1507578066,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"David Wu","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1514936872,"last":1514936872,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Deepak Kapoor","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1429688215,"last":1429688215,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Deniz","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1649028692,"last":1649028692,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Deniz Tetik","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1484721145,"last":1484721145,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Diogo Resende","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1372022638,"last":1372022638,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Dmitriy","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1423438075,"last":1423438075,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Dmitry Bochkarev","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1352360618,"last":1352360618,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Dmitry Kondar","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1706380149,"last":1706380149,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"drewm","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1635937105,"last":1635937105,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"dufucun","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1744820318,"last":1744820318,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Elvin Yung","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1422970285,"last":1422970285,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Eric Willis","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1377991009,"last":1377991009,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Esco Obong","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1373868812,"last":1373868812,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Eslam Salem","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1649667405,"last":1649667405,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"ewoudj","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1279984919,"last":1279984919,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Fabien Franzen","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1406972495,"last":1406972495,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"FDrag0n","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1710488941,"last":1710488941,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Fei Yao","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1410682831,"last":1410682831,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"fern4lvarez","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1363093351,"last":1363093351,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Florian Brandt","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1582180481,"last":1582180481,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"fmtappendf","commits":1,"share":0.00017516202487300754,"recent":1,"recentShare":0.043478260869565216,"first":1791546834,"last":1791546834,"departed":false,"files":0,"lines":0,"monthly":[]},{"name":"Forbes Lindesay","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1368580689,"last":1368580689,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Gabriel Alves","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1767797197,"last":1767797197,"departed":false,"files":0,"lines":0,"monthly":[]},{"name":"Ghouse Mohamed","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1648338301,"last":1648338301,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Greg Guthe","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1491428529,"last":1491428529,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Greg Ritter","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1264220667,"last":1264220667,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Gregory Ritter","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1264138680,"last":1264138680,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Guy Ellis Monster","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1402035705,"last":1402035705,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"H3RSKO","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1597439263,"last":1597439263,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"haimingZZ","commits":1,"share":0.00017516202487300754,"recent":1,"recentShare":0.043478260869565216,"first":1791313064,"last":1791313064,"departed":false,"files":0,"lines":0,"monthly":[]},{"name":"Hamir Mahal","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1736364966,"last":1736364966,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Hamza","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1469967245,"last":1469967245,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Haoliang Gao","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1390146828,"last":1390146828,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Horatiu Eugen Vlad","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1512327166,"last":1512327166,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"huadong zuo","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1556106249,"last":1556106249,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"huaoguo","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1464756987,"last":1464756987,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"HubCodes","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1544684667,"last":1544684667,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Hung HOANG","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1501752809,"last":1501752809,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Ignacio Carbajo","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1430489727,"last":1430489727,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Igor Mozharovsky","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1426703111,"last":1426703111,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Ilya Guterman","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1508770819,"last":1508770819,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Ishita Singh","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1771840706,"last":1771840706,"departed":false,"files":0,"lines":0,"monthly":[]},{"name":"Ivan Derevianko","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1583406008,"last":1583406008,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Ivan Fraixedes","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1422752033,"last":1422752033,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Jaime Agudo","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1414693366,"last":1414693366,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Jake Seip","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1379612505,"last":1379612505,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"James George","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1545895791,"last":1545895791,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"James Herdman","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1262222500,"last":1262222500,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"James Ross","commits":1,"share":0.00017516202487300754,"recent":1,"recentShare":0.043478260869565216,"first":1783880520,"last":1783880520,"departed":false,"files":0,"lines":0,"monthly":[]},{"name":"Jan Buschtöns","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1343331982,"last":1343331982,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Jenkins","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1369622152,"last":1369622152,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Jianru Lin","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1488335893,"last":1488335893,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Jim Snodgrass","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1332861108,"last":1332861108,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Joe McCann","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1305901013,"last":1305901013,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"John Gosset","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1360252436,"last":1360252436,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Jonathan Dumaine","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1318308584,"last":1318308584,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Jonathan Palardy","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1306045077,"last":1306045077,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Jonathan Zacsh","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1307923552,"last":1307923552,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Jordan Larson","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1452720728,"last":1452720728,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Josemar Magalhaes","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1415569572,"last":1415569572,"departed":true,"files":4,"lines":92,"monthly":[]},{"name":"Josh Buker","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1728382256,"last":1728382256,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Josh Dague","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1364839412,"last":1364839412,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Josh Lubawy","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1365143187,"last":1365143187,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"joshlangner","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1369018024,"last":1369018024,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Joshua Caron","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1447353186,"last":1447353186,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Joshua Goldberg","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1402186147,"last":1402186147,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Julian Gruber","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1358089631,"last":1358089631,"departed":true,"files":1,"lines":304,"monthly":[]},{"name":"Julien Gilli","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1409705636,"last":1409705636,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Justin Lilly","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1246541503,"last":1246541503,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Ke Zhu","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1397535069,"last":1397535069,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Ken Sato","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1324364150,"last":1324364150,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Kent C. Dodds","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1396009169,"last":1396009169,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Kevin Jones","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1667248782,"last":1667248782,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Kevin Shay","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1422739398,"last":1422739398,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"kgarg1","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1748478376,"last":1748478376,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Kim","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1578448605,"last":1578448605,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Kimkoungsoo","commits":1,"share":0.00017516202487300754,"recent":1,"recentShare":0.043478260869565216,"first":1789131255,"last":1789131255,"departed":false,"files":0,"lines":0,"monthly":[]},{"name":"kuldeep","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1748478376,"last":1748478376,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Kunal Pathak","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1490133222,"last":1490133222,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Lars-Magnus Skog","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1371941360,"last":1371941360,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Lawrence Page","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1495130667,"last":1495130667,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Leonard Martin","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1362654742,"last":1362654742,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"lihan","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1349560697,"last":1349560697,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Logan Ripplinger","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1534297274,"last":1534297274,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Louis","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1547746381,"last":1547746381,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Lutger Kunst","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1616445772,"last":1616445772,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"lxe","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1377547488,"last":1377547488,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"M Alix","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1382704104,"last":1382704104,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Maciej Małecki","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1326071003,"last":1326071003,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Manuel Baesler","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1573846106,"last":1573846106,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Marcin Wanago","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1548888149,"last":1548888149,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Marcos Molina","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1768598379,"last":1768598379,"departed":false,"files":0,"lines":0,"monthly":[]},{"name":"Mark","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1365531530,"last":1365531530,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Masahiro Hayashi","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1299617952,"last":1299617952,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Matt Colyer","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1272739585,"last":1272739585,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Max Melentiev","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1370965027,"last":1370965027,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Mayvis","commits":1,"share":0.00017516202487300754,"recent":1,"recentShare":0.043478260869565216,"first":1787431068,"last":1787431068,"departed":false,"files":0,"lines":0,"monthly":[]},{"name":"Mert Şişmanoğlu","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1748476505,"last":1748476505,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"mgutz","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1293613042,"last":1293613042,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Michael Ficarra","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1385493075,"last":1385493075,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Mick A.","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1722555727,"last":1722555727,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Mikeal Rogers","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1456773974,"last":1456773974,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Moni","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1592165510,"last":1592165510,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"mountdisk","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1751640451,"last":1751640451,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Muhammad Saqib","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1456368374,"last":1456368374,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Murat Kirazkaya","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1771089936,"last":1771089936,"departed":false,"files":0,"lines":0,"monthly":[]},{"name":"muratgu","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1379611641,"last":1379611641,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Nacim Goura","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1523352823,"last":1523352823,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Nanasi","commits":1,"share":0.00017516202487300754,"recent":1,"recentShare":0.043478260869565216,"first":1787431977,"last":1787431977,"departed":false,"files":0,"lines":0,"monthly":[]},{"name":"Nick Heiner","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1402250392,"last":1402250392,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Nick Mandel","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1418704865,"last":1418704865,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"nickjj","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1346261473,"last":1346261473,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Nitin Mohapatra","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1781555803,"last":1781555803,"departed":false,"files":0,"lines":0,"monthly":[]},{"name":"Open Source Zeal","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1777884821,"last":1777884821,"departed":false,"files":0,"lines":0,"monthly":[]},{"name":"Oz Michaeli","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1494447835,"last":1494447835,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Patrick Pfeiffer","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1364912190,"last":1364912190,"departed":true,"files":0,"lines":0,"monthly":[]},{"name":"Patrick Williams","commits":1,"share":0.00017516202487300754,"recent":0,"recentShare":0,"first":1368198337,"last":1368198337,"departed":true,"files":0,"lines":0,"monthly":[]}],"truckFactor":{"value":2,"people":[0,1],"orphanedAfter":0.8,"considered":210,"current":{"value":0,"people":[],"orphanedAfter":0.9761904761904762,"orphanedNow":0.9761904761904762}},"knowledge":{"orphanShare":0.31996056748532,"orphanFiles":150,"departedLines":23070},"areas":[{"path":"test","files":71,"lines":15921,"recent":25,"fixes":3,"owner":1,"ownerShare":0.48451730418943534,"orphanShare":0.24941900634382264,"busFactor":2,"lastTouched":1792790468},{"path":"lib","files":6,"lines":2765,"recent":16,"fixes":4,"owner":0,"ownerShare":1,"orphanShare":0.10343580470162748,"busFactor":1,"lastTouched":1791546834},{"path":"examples","files":80,"lines":2580,"recent":5,"fixes":1,"owner":0,"ownerShare":0.7864341085271318,"orphanShare":0.8042635658914729,"busFactor":1,"lastTouched":1791313064},{"path":"test/acceptance","files":18,"lines":1090,"recent":3,"fixes":0,"owner":11,"ownerShare":0.45504587155963305,"orphanShare":0.9568807339449541,"busFactor":2,"lastTouched":1791563078},{"path":".github","files":6,"lines":463,"recent":5,"fixes":0,"owner":3,"ownerShare":0.5291576673866091,"orphanShare":0,"busFactor":1,"lastTouched":1793650098},{"path":"(root)","files":8,"lines":368,"recent":10,"fixes":0,"owner":0,"ownerShare":0.9157608695652174,"orphanShare":0.10054347826086957,"busFactor":1,"lastTouched":1792255323},{"path":"test/support","files":3,"lines":125,"recent":2,"fixes":0,"owner":1,"ownerShare":1,"orphanShare":0.312,"busFactor":1,"lastTouched":1791563078},{"path":"test/fixtures","files":22,"lines":19,"recent":1,"fixes":0,"owner":1,"ownerShare":0.6818181818181818,"orphanShare":0.7727272727272727,"busFactor":1,"lastTouched":1792790468}],"coupling":[{"a":"test/express.static.js","b":"test/support/utils.js","shared":3,"degree":0.8571428571428571,"cross":true,"expected":true},{"a":".github/workflows/ci.yml","b":".github/workflows/legacy.yml","shared":4,"degree":0.5714285714285714,"cross":false,"expected":true},{"a":".github/workflows/codeql.yml","b":".github/workflows/legacy.yml","shared":3,"degree":0.6,"cross":false,"expected":true},{"a":".github/workflows/codeql.yml","b":".github/workflows/scorecard.yml","shared":3,"degree":0.5454545454545454,"cross":false,"expected":true},{"a":"lib/response.js","b":"test/res.send.js","shared":4,"degree":0.38095238095238093,"cross":true,"expected":true},{"a":".github/workflows/ci.yml","b":".github/workflows/codeql.yml","shared":3,"degree":0.375,"cross":false,"expected":true}],"activity":{"months":[{"month":"2009-06","commits":40,"authors":1,"tags":0},{"month":"2009-07","commits":138,"authors":2,"tags":0},{"month":"2009-08","commits":0,"authors":0,"tags":0},{"month":"2009-09","commits":0,"authors":0,"tags":0},{"month":"2009-10","commits":6,"authors":1,"tags":0},{"month":"2009-11","commits":65,"authors":2,"tags":0},{"month":"2009-12","commits":402,"authors":4,"tags":0},{"month":"2010-01","commits":95,"authors":6,"tags":2},{"month":"2010-02","commits":99,"authors":2,"tags":5},{"month":"2010-03","commits":242,"authors":4,"tags":10},{"month":"2010-04","commits":128,"authors":4,"tags":2},{"month":"2010-05","commits":47,"authors":7,"tags":3},{"month":"2010-06","commits":40,"authors":3,"tags":2},{"month":"2010-07","commits":387,"authors":4,"tags":4},{"month":"2010-08","commits":103,"authors":2,"tags":1},{"month":"2010-09","commits":66,"authors":2,"tags":1},{"month":"2010-10","commits":135,"authors":2,"tags":1},{"month":"2010-11","commits":77,"authors":1,"tags":1},{"month":"2010-12","commits":81,"authors":4,"tags":1},{"month":"2011-01","commits":25,"authors":1,"tags":2},{"month":"2011-02","commits":41,"authors":1,"tags":4},{"month":"2011-03","commits":240,"authors":6,"tags":11},{"month":"2011-04","commits":77,"authors":4,"tags":5},{"month":"2011-05","commits":92,"authors":4,"tags":8},{"month":"2011-06","commits":44,"authors":3,"tags":3},{"month":"2011-07","commits":104,"authors":5,"tags":3},{"month":"2011-08","commits":51,"authors":2,"tags":2},{"month":"2011-09","commits":9,"authors":1,"tags":0},{"month":"2011-10","commits":61,"authors":3,"tags":2},{"month":"2011-11","commits":208,"authors":1,"tags":1},{"month":"2011-12","commits":72,"authors":4,"tags":2},{"month":"2012-01","commits":7,"authors":4,"tags":1},{"month":"2012-02","commits":77,"authors":3,"tags":0},{"month":"2012-03","commits":20,"authors":4,"tags":0},{"month":"2012-04","commits":126,"authors":7,"tags":3},{"month":"2012-05","commits":40,"authors":4,"tags":3},{"month":"2012-06","commits":60,"authors":4,"tags":6},{"month":"2012-07","commits":44,"authors":7,"tags":4},{"month":"2012-08","commits":29,"authors":4,"tags":2},{"month":"2012-09","commits":18,"authors":2,"tags":0},{"month":"2012-10","commits":27,"authors":7,"tags":0},{"month":"2012-11","commits":17,"authors":6,"tags":3},{"month":"2012-12","commits":10,"authors":6,"tags":2},{"month":"2013-01","commits":18,"authors":4,"tags":2},{"month":"2013-02","commits":18,"authors":7,"tags":0},{"month":"2013-03","commits":6,"authors":6,"tags":0},{"month":"2013-04","commits":35,"authors":11,"tags":4},{"month":"2013-05","commits":24,"authors":9,"tags":4},{"month":"2013-06","commits":16,"authors":5,"tags":3},{"month":"2013-07","commits":11,"authors":4,"tags":3},{"month":"2013-08","commits":19,"authors":7,"tags":3},{"month":"2013-09","commits":18,"authors":6,"tags":2},{"month":"2013-10","commits":26,"authors":5,"tags":4},{"month":"2013-11","commits":15,"authors":7,"tags":1},{"month":"2013-12","commits":13,"authors":7,"tags":2},{"month":"2014-01","commits":30,"authors":8,"tags":1},{"month":"2014-02","commits":14,"authors":3,"tags":0},{"month":"2014-03","commits":53,"authors":7,"tags":6},{"month":"2014-04","commits":42,"authors":11,"tags":4},{"month":"2014-05","commits":98,"authors":3,"tags":12},{"month":"2014-06","commits":83,"authors":7,"tags":14},{"month":"2014-07","commits":101,"authors":8,"tags":12},{"month":"2014-08","commits":78,"authors":3,"tags":21},{"month":"2014-09","commits":65,"authors":4,"tags":14},{"month":"2014-10","commits":56,"authors":6,"tags":11},{"month":"2014-11","commits":34,"authors":2,"tags":6},{"month":"2014-12","commits":12,"authors":3,"tags":4},{"month":"2015-01","commits":51,"authors":4,"tags":6},{"month":"2015-02","commits":36,"authors":6,"tags":4},{"month":"2015-03","commits":38,"authors":7,"tags":5},{"month":"2015-04","commits":4,"authors":3,"tags":0},{"month":"2015-05","commits":25,"authors":5,"tags":2},{"month":"2015-06","commits":37,"authors":3,"tags":2},{"month":"2015-07","commits":33,"authors":2,"tags":5},{"month":"2015-08","commits":6,"authors":3,"tags":1},{"month":"2015-09","commits":0,"authors":0,"tags":0},{"month":"2015-10","commits":1,"authors":1,"tags":0},{"month":"2015-11","commits":12,"authors":5,"tags":0},{"month":"2015-12","commits":10,"authors":3,"tags":0},{"month":"2016-01","commits":14,"authors":2,"tags":1},{"month":"2016-02","commits":7,"authors":7,"tags":0},{"month":"2016-03","commits":5,"authors":1,"tags":0},{"month":"2016-04","commits":0,"authors":0,"tags":0},{"month":"2016-05","commits":18,"authors":3,"tags":0},{"month":"2016-06","commits":18,"authors":2,"tags":1},{"month":"2016-07","commits":1,"authors":1,"tags":0},{"month":"2016-08","commits":1,"authors":1,"tags":0},{"month":"2016-09","commits":0,"authors":0,"tags":0},{"month":"2016-10","commits":0,"authors":0,"tags":0},{"month":"2016-11","commits":1,"authors":1,"tags":0},{"month":"2016-12","commits":6,"authors":2,"tags":0},{"month":"2017-01","commits":20,"authors":3,"tags":2},{"month":"2017-02","commits":39,"authors":7,"tags":0},{"month":"2017-03","commits":31,"authors":6,"tags":5},{"month":"2017-04","commits":5,"authors":3,"tags":0},{"month":"2017-05","commits":16,"authors":5,"tags":1},{"month":"2017-06","commits":3,"authors":2,"tags":0},{"month":"2017-07","commits":6,"authors":2,"tags":0},{"month":"2017-08","commits":14,"authors":3,"tags":1},{"month":"2017-09","commits":41,"authors":4,"tags":4},{"month":"2017-10","commits":10,"authors":4,"tags":1},{"month":"2017-11","commits":1,"authors":1,"tags":0},{"month":"2017-12","commits":2,"authors":2,"tags":0},{"month":"2018-01","commits":14,"authors":3,"tags":0},{"month":"2018-02","commits":6,"authors":2,"tags":0},{"month":"2018-03","commits":8,"authors":4,"tags":1},{"month":"2018-04","commits":2,"authors":2,"tags":0},{"month":"2018-05","commits":3,"authors":2,"tags":0},{"month":"2018-06","commits":4,"authors":2,"tags":0},{"month":"2018-07","commits":1,"authors":1,"tags":0},{"month":"2018-08","commits":3,"authors":3,"tags":0},{"month":"2018-09","commits":11,"authors":1,"tags":0},{"month":"2018-10","commits":7,"authors":1,"tags":2},{"month":"2018-11","commits":2,"authors":2,"tags":0},{"month":"2018-12","commits":2,"authors":2,"tags":0},{"month":"2019-01","commits":3,"authors":3,"tags":0},{"month":"2019-02","commits":3,"authors":3,"tags":0},{"month":"2019-03","commits":0,"authors":0,"tags":0},{"month":"2019-04","commits":9,"authors":3,"tags":0},{"month":"2019-05","commits":30,"authors":2,"tags":2},{"month":"2019-06","commits":0,"authors":0,"tags":0},{"month":"2019-07","commits":1,"authors":1,"tags":0},{"month":"2019-08","commits":3,"authors":1,"tags":0},{"month":"2019-09","commits":0,"authors":0,"tags":0},{"month":"2019-10","commits":0,"authors":0,"tags":0},{"month":"2019-11","commits":5,"authors":2,"tags":0},{"month":"2019-12","commits":5,"authors":3,"tags":0},{"month":"2020-01","commits":5,"authors":2,"tags":0},{"month":"2020-02","commits":6,"authors":3,"tags":0},{"month":"2020-03","commits":6,"authors":4,"tags":1},{"month":"2020-04","commits":1,"authors":1,"tags":0},{"month":"2020-05","commits":0,"authors":0,"tags":0},{"month":"2020-06","commits":6,"authors":3,"tags":0},{"month":"2020-07","commits":7,"authors":3,"tags":0},{"month":"2020-08","commits":1,"authors":1,"tags":0},{"month":"2020-09","commits":0,"authors":0,"tags":0},{"month":"2020-10","commits":2,"authors":1,"tags":0},{"month":"2020-11","commits":2,"authors":2,"tags":0},{"month":"2020-12","commits":2,"authors":1,"tags":0},{"month":"2021-01","commits":2,"authors":2,"tags":0},{"month":"2021-02","commits":0,"authors":0,"tags":0},{"month":"2021-03","commits":1,"authors":1,"tags":0},{"month":"2021-04","commits":6,"authors":2,"tags":0},{"month":"2021-05","commits":2,"authors":2,"tags":0},{"month":"2021-06","commits":0,"authors":0,"tags":0},{"month":"2021-07","commits":4,"authors":3,"tags":0},{"month":"2021-08","commits":3,"authors":3,"tags":0},{"month":"2021-09","commits":2,"authors":1,"tags":0},{"month":"2021-10","commits":2,"authors":2,"tags":0},{"month":"2021-11","commits":5,"authors":3,"tags":0},{"month":"2021-12","commits":17,"authors":2,"tags":1},{"month":"2022-01","commits":1,"authors":1,"tags":0},{"month":"2022-02","commits":46,"authors":5,"tags":2},{"month":"2022-03","commits":18,"authors":6,"tags":0},{"month":"2022-04","commits":23,"authors":5,"tags":2},{"month":"2022-05","commits":6,"authors":2,"tags":0},{"month":"2022-06","commits":1,"authors":1,"tags":0},{"month":"2022-07","commits":0,"authors":0,"tags":0},{"month":"2022-08","commits":4,"authors":1,"tags":0},{"month":"2022-09","commits":0,"authors":0,"tags":0},{"month":"2022-10","commits":9,"authors":4,"tags":1},{"month":"2022-11","commits":2,"authors":1,"tags":0},{"month":"2022-12","commits":0,"authors":0,"tags":0},{"month":"2023-01","commits":0,"authors":0,"tags":0},{"month":"2023-02","commits":15,"authors":3,"tags":0},{"month":"2023-03","commits":5,"authors":2,"tags":0},{"month":"2023-04","commits":3,"authors":2,"tags":0},{"month":"2023-05","commits":1,"authors":1,"tags":0},{"month":"2023-06","commits":0,"authors":0,"tags":0},{"month":"2023-07","commits":1,"authors":1,"tags":0},{"month":"2023-08","commits":3,"authors":1,"tags":0},{"month":"2023-09","commits":0,"authors":0,"tags":0},{"month":"2023-10","commits":0,"authors":0,"tags":0},{"month":"2023-11","commits":2,"authors":2,"tags":0},{"month":"2023-12","commits":0,"authors":0,"tags":0},{"month":"2024-01","commits":2,"authors":2,"tags":0},{"month":"2024-02","commits":12,"authors":3,"tags":1},{"month":"2024-03","commits":27,"authors":8,"tags":5},{"month":"2024-04","commits":9,"authors":5,"tags":0},{"month":"2024-05","commits":8,"authors":6,"tags":0},{"month":"2024-06","commits":5,"authors":2,"tags":0},{"month":"2024-07","commits":5,"authors":4,"tags":0},{"month":"2024-08","commits":20,"authors":10,"tags":0},{"month":"2024-09","commits":16,"authors":5,"tags":3},{"month":"2024-10","commits":14,"authors":8,"tags":1},{"month":"2024-11","commits":8,"authors":7,"tags":0},{"month":"2024-12","commits":3,"authors":3,"tags":1},{"month":"2025-01","commits":9,"authors":10,"tags":0},{"month":"2025-02","commits":17,"authors":8,"tags":0},{"month":"2025-03","commits":17,"authors":7,"tags":1},{"month":"2025-04","commits":4,"authors":4,"tags":1},{"month":"2025-05","commits":10,"authors":7,"tags":0},{"month":"2025-06","commits":5,"authors":3,"tags":0},{"month":"2025-07","commits":7,"authors":5,"tags":0},{"month":"2025-08","commits":6,"authors":3,"tags":0},{"month":"2025-09","commits":2,"authors":2,"tags":0},{"month":"2025-10","commits":6,"authors":1,"tags":0},{"month":"2025-11","commits":9,"authors":5,"tags":0},{"month":"2025-12","commits":9,"authors":3,"tags":4},{"month":"2026-01","commits":14,"authors":9,"tags":0},{"month":"2026-02","commits":11,"authors":10,"tags":0},{"month":"2026-03","commits":5,"authors":4,"tags":0},{"month":"2026-04","commits":4,"authors":1,"tags":0},{"month":"2026-05","commits":6,"authors":3,"tags":1},{"month":"2026-06","commits":7,"authors":7,"tags":0},{"month":"2026-07","commits":5,"authors":2,"tags":0},{"month":"2026-08","commits":5,"authors":2,"tags":0},{"month":"2026-09","commits":10,"authors":7,"tags":1},{"month":"2026-10","commits":10,"authors":10,"tags":1},{"month":"2026-11","commits":3,"authors":1,"tags":0},{"month":"2026-12","commits":0,"authors":0,"tags":0}],"years":[{"year":"2009","commits":651},{"year":"2010","commits":1500},{"year":"2011","commits":1024},{"year":"2012","commits":475},{"year":"2013","commits":219},{"year":"2014","commits":666},{"year":"2015","commits":253},{"year":"2016","commits":71},{"year":"2017","commits":188},{"year":"2018","commits":63},{"year":"2019","commits":59},{"year":"2020","commits":38},{"year":"2021","commits":44},{"year":"2022","commits":110},{"year":"2023","commits":30},{"year":"2024","commits":129},{"year":"2025","commits":101},{"year":"2026","commits":80}],"last6":40,"prev6":49,"activeLast6":18,"activePrev6":31,"trend":"steady","drop":{"month":"2025-04","before":14,"after":6}},"releases":{"count":291,"lastYear":3,"last":{"name":"v5.3.0","time":1791550066},"medianGapDays":25,"recent":[{"name":"v5.3.0","time":1791550066},{"name":"v4.22.3","time":1789368097},{"name":"v4.22.2","time":1778525003},{"name":"v5.2.1","time":1764620855},{"name":"v4.22.1","time":1764620842}]},"firefighting":{"count":1,"reverts":1,"perMonth":0.1,"recent":[{"time":1791563078,"subject":"Revert \"build(deps-dev): bump supertest from 6.3.0 to 7.3.0 (#7494)\" (#7518)"}],"verdict":"normal"},"age":{"buckets":[{"label":"\u003c 1 month","lines":0,"files":0},{"label":"1–6 months","lines":8167,"files":25},{"label":"6–12 months","lines":2416,"files":13},{"label":"1–2 years","lines":4735,"files":16},{"label":"2–5 years","lines":6717,"files":87},{"label":"> 5 years","lines":1292,"files":66}],"staleShare":0.5462260511765462},"languages":[{"name":"JavaScript","lines":22046,"share":1}],"quality":{"conventional":0.09401859322925803,"vague":0.17435537624978073,"medianFiles":2,"large":0.0010524469391334855,"testTouch":0.47058823529411764,"testLines":0.7352878144957353,"squash":false},"couplingGraph":[[141,213,0.86],[4,6,0.57],[5,6,0.6],[5,8,0.55],[98,204,0.38],[4,5,0.38]],"churn":[98,97,204,141,130,198,108,95,214,205],"bugs":[98,204,97,78,169],"risky":[98,204,97],"files":{"path":[".editorconfig",".eslintignore",".eslintrc.yml",".github/dependabot.yml",".github/workflows/ci.yml",".github/workflows/codeql.yml",".github/workflows/legacy.yml",".github/workflows/npm-publish.yml",".github/workflows/scorecard.yml",".gitignore",".npmrc","History.md","LICENSE","Readme.md","examples/README.md","examples/auth/index.js","examples/auth/views/foot.ejs","examples/auth/views/head.ejs","examples/auth/views/login.ejs","examples/content-negotiation/db.js","examples/content-negotiation/index.js","examples/content-negotiation/users.js","examples/cookie-sessions/index.js","examples/cookies/index.js","examples/downloads/files/CCTV大赛上海分赛区.txt","examples/downloads/files/amazing.txt","examples/downloads/files/notes/groceries.txt","examples/downloads/index.js","examples/ejs/index.js","examples/ejs/public/stylesheets/style.css","examples/ejs/views/footer.html","examples/ejs/views/header.html","examples/ejs/views/users.html","examples/error-pages/index.js","examples/error-pages/views/404.ejs","examples/error-pages/views/500.ejs","examples/error-pages/views/error_header.ejs","examples/error-pages/views/footer.ejs","examples/error-pages/views/index.ejs","examples/error/index.js","examples/hello-world/index.js","examples/markdown/index.js","examples/markdown/views/index.md","examples/multi-router/controllers/api_v1.js","examples/multi-router/controllers/api_v2.js","examples/multi-router/index.js","examples/mvc/controllers/main/index.js","examples/mvc/controllers/pet/index.js","examples/mvc/controllers/pet/views/edit.ejs","examples/mvc/controllers/pet/views/show.ejs","examples/mvc/controllers/user-pet/index.js","examples/mvc/controllers/user/index.js","examples/mvc/controllers/user/views/edit.hbs","examples/mvc/controllers/user/views/list.hbs","examples/mvc/controllers/user/views/show.hbs","examples/mvc/db.js","examples/mvc/index.js","examples/mvc/lib/boot.js","examples/mvc/public/style.css","examples/mvc/views/404.ejs","examples/mvc/views/5xx.ejs","examples/online/index.js","examples/params/index.js","examples/resource/index.js","examples/route-map/index.js","examples/route-middleware/index.js","examples/route-separation/index.js","examples/route-separation/post.js","examples/route-separation/public/style.css","examples/route-separation/site.js","examples/route-separation/user.js","examples/route-separation/views/footer.ejs","examples/route-separation/views/header.ejs","examples/route-separation/views/index.ejs","examples/route-separation/views/posts/index.ejs","examples/route-separation/views/users/edit.ejs","examples/route-separation/views/users/index.ejs","examples/route-separation/views/users/view.ejs","examples/search/index.js","examples/search/public/client.js","examples/search/public/index.html","examples/session/index.js","examples/session/redis.js","examples/static-files/index.js","examples/static-files/public/css/style.css","examples/static-files/public/hello.txt","examples/static-files/public/js/app.js","examples/vhost/index.js","examples/view-constructor/github-view.js","examples/view-constructor/index.js","examples/view-locals/index.js","examples/view-locals/user.js","examples/view-locals/views/index.ejs","examples/web-service/index.js","index.js","lib/application.js","lib/express.js","lib/request.js","lib/response.js","lib/utils.js","lib/view.js","package.json","test/Route.js","test/Router.js","test/acceptance/auth.js","test/acceptance/content-negotiation.js","test/acceptance/cookie-sessions.js","test/acceptance/cookies.js","test/acceptance/downloads.js","test/acceptance/ejs.js","test/acceptance/error-pages.js","test/acceptance/error.js","test/acceptance/hello-world.js","test/acceptance/markdown.js","test/acceptance/multi-router.js","test/acceptance/mvc.js","test/acceptance/params.js","test/acceptance/resource.js","test/acceptance/route-map.js","test/acceptance/route-separation.js","test/acceptance/vhost.js","test/acceptance/web-service.js","test/app.all.js","test/app.engine.js","test/app.head.js","test/app.js","test/app.listen.js","test/app.locals.js","test/app.options.js","test/app.param.js","test/app.render.js","test/app.request.js","test/app.response.js","test/app.route.js","test/app.router.js","test/app.routes.error.js","test/app.use.js","test/config.js","test/exports.js","test/express.json.js","test/express.raw.js","test/express.static.js","test/express.text.js","test/express.urlencoded.js","test/fixtures/% of dogs.txt","test/fixtures/.name","test/fixtures/blog/index.html","test/fixtures/blog/post/index.tmpl","test/fixtures/broken.send","test/fixtures/default_layout/name.tmpl","test/fixtures/default_layout/user.tmpl","test/fixtures/email.tmpl","test/fixtures/empty.txt","test/fixtures/local_layout/user.tmpl","test/fixtures/name.tmpl","test/fixtures/name.txt","test/fixtures/nums.txt","test/fixtures/pets/names.txt","test/fixtures/snow ☃/.gitkeep","test/fixtures/todo.html","test/fixtures/todo.txt","test/fixtures/user.ejs","test/fixtures/user.html","test/fixtures/user.tmpl","test/fixtures/users/index.html","test/fixtures/users/tobi.txt","test/middleware.basic.js","test/regression.js","test/req.accepts.js","test/req.acceptsCharsets.js","test/req.acceptsEncodings.js","test/req.acceptsLanguages.js","test/req.baseUrl.js","test/req.fresh.js","test/req.get.js","test/req.host.js","test/req.hostname.js","test/req.ip.js","test/req.ips.js","test/req.is.js","test/req.path.js","test/req.protocol.js","test/req.query.js","test/req.range.js","test/req.route.js","test/req.secure.js","test/req.signedCookies.js","test/req.stale.js","test/req.subdomains.js","test/req.xhr.js","test/res.append.js","test/res.attachment.js","test/res.clearCookie.js","test/res.cookie.js","test/res.download.js","test/res.format.js","test/res.get.js","test/res.json.js","test/res.jsonp.js","test/res.links.js","test/res.locals.js","test/res.location.js","test/res.redirect.js","test/res.render.js","test/res.send.js","test/res.sendFile.js","test/res.sendStatus.js","test/res.set.js","test/res.status.js","test/res.type.js","test/res.vary.js","test/support/env.js","test/support/tmpl.js","test/support/utils.js","test/utils.js","test/view.js"],"lines":[11,2,14,21,117,74,101,78,72,20,4,3928,24,282,29,134,2,20,21,9,46,19,25,53,2,1,3,40,57,4,2,9,10,103,3,8,10,2,20,53,15,44,4,15,15,18,5,31,17,15,22,41,27,18,31,16,95,83,14,13,13,61,74,95,75,90,55,13,24,5,47,2,9,10,12,23,14,9,83,15,21,37,39,43,3,1,1,53,53,48,155,36,20,117,11,631,81,527,1050,271,205,99,274,636,117,49,38,71,47,17,99,29,21,21,44,132,44,68,45,97,46,105,38,83,66,120,73,26,116,323,580,143,143,197,1217,62,542,207,82,755,513,815,566,828,1,1,1,1,0,1,1,1,0,1,1,1,1,1,0,1,1,1,1,1,1,1,42,20,125,63,39,57,88,108,60,156,188,113,71,299,20,113,106,104,28,101,37,50,173,42,132,119,62,295,487,248,21,186,389,65,40,304,214,391,635,1019,44,124,206,115,90,3,36,86,115,12],"complexity":[0,0,15,47,295,151,251,220,194,0,0,3456,0,82,0,122,1,49,16,0,44,9,4,23,0,0,0,25,13,2,0,4,4,42,0,2,0,0,0,17,3,17,0,2,2,3,1,10,2,0,9,22,27,15,24,0,33,222,6,16,16,15,29,106,97,53,3,4,10,1,34,0,4,2,6,29,12,1,45,12,20,16,15,0,0,0,0,6,32,24,86,14,37,34,0,417,18,156,816,170,127,171,663,1430,287,95,71,165,87,28,248,52,34,34,75,312,79,136,76,202,110,272,53,170,115,134,142,52,178,831,1826,328,328,460,3009,152,1267,466,96,1961,1244,2207,1413,2309,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,97,23,250,163,90,154,211,249,118,402,520,336,215,683,29,305,225,229,57,276,83,101,550,92,321,249,121,852,1577,464,32,506,1079,156,60,858,480,949,1526,3525,82,273,596,288,188,0,45,32,133,9],"hot":[0,0,0,0.053,0.077,0.068,0,0.073,0.072,0,0,0,0,0,0,0.065,0,0,0,0,0,0,0,0,0,0,0,0,0.036,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.043,0,0,0,0,0,0,0,0,0,0,0,0,0,0.054,0,0,0,0,0,0,0,0,0,0,0,0,0.052,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.164,0,0.344,0.821,0,0,0,0,0,0,0,0,0,0.183,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.068,0,0,0,0.204,0,0,0,0.109,0,0,0,0,0,0,0.209,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.069,0,0,0,0.075,0,0,0,0,0,0.089,0,0,0,0,0,0,0,0,0,0,0.079,0.075,0,0,0.1,0,0,0,0.19,0,0,0.092,0.084,0.093,0.299,0.111,0,0,0,0.077,0,0,0,0.095,0.133,0.031],"bugScore":[0,0,0,0.244,0,0,0,0,0.231,0,0,5.434,0,0.746,0,0.036,0,0.228,0,0,0,0,0,0,0,0,0,0.013,0.002,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.002,0.004,0,0,0,0.001,0,0,0,0.001,0,0,0,0,0,0,0,0,0,0,0,0.373,0,0,0,0,0,0,0,0.004,0,0.002,0,0,0,0,0,0,0.225,0.001,0.798,2.027,0.2,0,4.707,0.087,0.254,0.036,0,0,0,0.008,0,0,0,0,0,0,0,0.001,0,0,0,0,0,0.036,0,0.069,0.002,0,0.037,0.001,0.003,0.002,0,0,0,0.399,0.002,0.131,0,0.002,0.199,0.199,0.199,0.199,0.199,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0.362,0.075,0.038,0,0,0,0.001,0,0.001,0,0,0,0.001,0,0,0,0,0,0,0,0.002,0,0.199,0,0.228,0.273,0.256,0,0.031,0.094,0,0,0.422,0.185,0,1.112,0.243,0,0.001,0,0.182,0,0,0,0.199,0.2,0],"recent":[0,0,0,1,1,1,0,1,1,0,1,11,0,9,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,5,9,0,0,13,0,0,0,0,0,0,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,2,0,0,0,1,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,1,0,0,1,0,0,0,2,0,0,1,1,1,3,1,0,0,0,1,0,0,0,2,2,1],"fixes":[0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0],"authors":[0,0,0,1,1,1,0,2,1,0,1,10,0,8,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,3,0,7,10,0,0,12,0,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,3,0,0,0,1,0,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,0,0,0,3,0,0,0,2,0,0,0,0,0,2,0,0,0,0,0,0,0,0,0,0,2,2,0,0,2,0,0,0,3,0,0,1,2,2,4,2,0,0,0,1,0,0,0,2,5,2],"commits":[2,1,6,3,72,7,7,1,5,25,2,987,5,284,3,46,2,4,9,4,14,2,12,22,1,2,1,28,13,4,1,4,4,35,2,2,2,1,2,19,5,13,1,2,2,3,4,9,3,2,4,7,2,2,2,4,23,13,4,2,2,6,15,20,8,7,16,6,3,5,9,1,2,6,5,8,6,6,12,6,3,12,10,8,1,1,3,12,6,9,12,4,2,17,5,184,153,178,397,107,104,1212,16,49,12,7,3,8,12,8,9,5,1,7,2,13,7,7,2,1,1,10,9,11,14,15,13,14,21,25,23,7,8,8,92,10,24,11,24,11,10,12,10,11,1,2,1,1,1,0,0,1,1,0,0,1,1,1,1,1,1,3,1,1,1,1,9,5,11,4,7,5,2,12,8,12,4,9,10,9,5,11,14,6,7,6,17,10,11,9,6,14,12,36,28,27,5,32,30,7,7,20,45,26,70,40,4,11,12,9,6,4,3,13,45,1],"last":[1739548287,1501990659,1751073036,1788872854,1793650098,1793650098,1793650098,1793650098,1793650098,1755695916,1779028930,1791550066,1424236348,1792255323,1684416407,1772373302,1349835630,1737888847,1649347487,1643783451,1643783451,1643783451,1706380149,1725938935,1403239042,1299088962,1639620393,1734818313,1772373302,1616445772,1349835977,1548159277,1619118606,1734818313,1619118606,1619118606,1548159277,1417280940,1548159277,1675436679,1643783451,1734818313,1299119856,1643783451,1643783451,1643783451,1643783451,1643783451,1548159277,1548159277,1643783451,1791313064,1548159277,1548159277,1548159277,1643783451,1734818313,1734818313,1543478575,1548159277,1548159277,1643783451,1732738942,1725922211,1643783451,1772373302,1734818313,1643783451,1349836312,1643783451,1725938935,1488984763,1548159277,1619118606,1619118606,1647786493,1619118606,1619118606,1769915543,1643783451,1647786493,1643783451,1643783451,1734818313,1346687573,1346687573,1543478575,1643783451,1734818313,1643783451,1734818313,1643783451,1548159277,1675436679,1434682878,1781555803,1734818313,1791546834,1791546834,1764613989,1734818313,1793650526,1735801230,1735801230,1643780668,1400644258,1639709230,1462898066,1791563078,1401418439,1516166415,1501990659,1643783020,1401251064,1534297274,1431920649,1495008049,1414046378,1501990659,1410223892,1402360618,1606623076,1725922211,1734818313,1734818313,1734818313,1792790468,1734818313,1644386828,1676010016,1792790468,1734818313,1644386828,1731425434,1791321578,1734818313,1734818313,1734818313,1734818313,1751073036,1751073036,1791563078,1751073036,1751073036,1407180864,1406088495,1407186588,1417183844,1506388293,0,0,1417183844,1556833769,0,0,1322166887,1556833769,1556833769,1556833769,1556833769,1556833769,1792790468,1320812093,1417183844,1556833769,1556833769,1734818313,1644386828,1644386828,1767796894,1645418582,1644386828,1644386828,1783880520,1734818313,1644386828,1644386828,1644386828,1644386828,1792790468,1644386828,1755788729,1764613989,1644386828,1725922211,1644386828,1644386828,1644386828,1644386828,1644386828,1792790468,1781577922,1722630405,1736351776,1781577922,1744820318,1644386828,1734818313,1792790468,1739550053,1644386828,1771089936,1768577341,1792790468,1789494746,1792790468,1722376153,1644386828,1722376153,1771840706,1644386828,1556767768,1734818313,1791563078,1769914418,1792790468],"created":[1487948743,1501990659,1518510387,1741729859,1625167360,1713359587,1721928607,1789300513,1736923170,1262222500,1717622758,1254428358,1284476370,1254428237,1595159470,1285176975,1349782580,1349782580,1285176975,1339633964,1307386713,1339633964,1324163512,1284396193,1403239042,1284830497,1639620393,1284830497,1323473349,1278614952,1349835977,1349835977,1321819150,1279152557,1417280940,1417280940,1417280940,1417280940,1417280940,1279036124,1335441236,1333422053,1299119856,1415569572,1415569572,1415569572,1335437629,1335437629,1417280940,1417280940,1335437629,1335437629,1488990678,1488990678,1488990678,1335437629,1335437629,1335437629,1282352592,1488990678,1488990678,1344942835,1291685931,1279729998,1340985666,1343169605,1343169605,1289674515,1289673221,1289673221,1289673221,1488984763,1488984763,1289673221,1289674515,1289673221,1289673221,1289673221,1347985872,1347985872,1488116306,1335374955,1296583335,1346687573,1346687573,1346687573,1346687573,1343169672,1365872030,1365872030,1336062914,1336062914,1488983563,1324154695,1278548029,1318004634,1259371298,1296793242,1296793242,1296793242,1296793242,1268753493,1390690645,1325098511,1323549723,1323472870,1426568528,1323680170,1324225323,1323473349,1324226477,1324225633,1643783020,1324230580,1415569572,1335438134,1324247805,1324248450,1341083912,1410223892,1402360618,1324154695,1328551669,1320812093,1321048078,1322165408,1321060945,1320810886,1321047882,1330285604,1320811203,1320953154,1320952884,1393173103,1321041069,1349834783,1322171367,1320795634,1320795634,1556765982,1557291488,1556833769,1557373185,1556767768,1407180864,1398367042,1407186588,1417183844,1506388293,0,0,1417183844,1556833769,0,0,1322166887,1556833769,1556833769,1556833769,1556833769,1556833769,1281025874,1320812093,1417183844,1556833769,1556833769,1320800535,1324158808,1321820645,1403554664,1403554664,1403554664,1400474366,1329597684,1328632328,1338949489,1404496741,1338342397,1333063619,1325286094,1320812734,1328618350,1320809229,1339979585,1322186340,1370458787,1320956296,1329597684,1329957373,1320812886,1421201143,1320881491,1320805268,1320805638,1336695103,1329969592,1320801905,1320803676,1346344183,1339976082,1320810802,1358089631,1320806187,1320879640,1320802229,1407305365,1407935399,1320804931,1320801524,1320804790,1378138201,1400389992,1417183844,1462898066,1321050403,1792790468],"owner":[6,1,387,3,1,3,12,3,3,0,12,1,0,0,97,0,48,48,0,0,0,0,0,0,392,0,1,0,0,0,0,0,0,0,1,1,1,1,1,0,0,0,0,242,242,242,0,0,1,1,0,0,16,16,16,0,0,0,0,16,16,0,0,0,0,0,0,0,0,0,0,16,16,0,0,0,0,0,0,0,16,0,0,0,0,0,0,0,159,159,0,0,16,1,0,0,0,0,0,0,0,1,1,1,11,0,1,11,11,0,11,11,1,11,242,0,11,11,0,1,1,0,0,0,0,0,0,0,0,1,0,0,0,4,0,0,1,0,0,1,1,1,1,1,1,1,1,1,1,-1,-1,1,1,-1,-1,0,1,1,1,1,1,0,0,1,1,1,0,0,0,1,1,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,1,0,0,249,0,0,0,1,335,0,0,0,171,1,1,1,0,59],"ownerShare":[0.5,1,0.17,0.33,0.46,0.14,0.43,1,0.2,0.6,0.5,0.7,0.6,0.59,0.67,0.48,0.5,0.25,0.56,0.25,0.71,0.5,0.25,0.41,1,1,1,0.39,0.31,0.25,1,0.5,0.5,0.6,0.5,0.5,0.5,1,0.5,0.47,0.2,0.31,1,0.5,0.5,0.33,0.25,0.22,0.33,0.5,0.25,0.29,0.5,0.5,0.5,0.25,0.26,0.38,0.75,0.5,0.5,0.33,0.27,0.5,0.25,0.14,0.13,0.67,1,0.4,0.56,1,0.5,0.33,0.4,0.5,0.5,0.5,0.08,0.17,0.33,0.17,0.4,0.25,1,1,0.33,0.25,0.17,0.11,0.42,0.25,0.5,0.41,0.4,0.49,0.78,0.65,0.53,0.36,0.84,0.65,0.56,0.47,0.25,0.57,0.67,0.13,0.08,0.63,0.11,0.2,1,0.14,0.5,0.38,0.14,0.29,0.5,1,1,0.2,0.33,0.45,0.21,0.2,0.08,0.36,0.29,0.48,0.35,0.29,0.5,0.25,0.4,0.2,0.5,0.36,0.38,0.45,0.4,0.33,0.4,0.36,1,1,1,1,1,0,0,1,1,0,0,1,1,1,1,1,1,0.67,1,1,1,1,0.22,0.4,0.45,0.5,0.57,0.6,1,0.25,0.38,0.33,0.75,0.11,0.6,0.22,0.4,0.27,0.07,0.17,0.14,0.33,0.35,0.3,0.27,0.22,0.5,0.14,0.5,0.47,0.43,0.26,0.6,0.5,0.4,0.29,0.29,0.05,0.56,0.46,0.33,0.65,0.25,0.27,0.33,0.33,0.17,1,0.33,0.23,0.31,1],"orphan":[0,1,0,0,0,0,0,0,0,0,0,0,1,0,1,0,1,1,1,1,1,1,1,0,1,1,1,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1,1,1,1,0,1,1,1,1,1,1,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1,0,0,0,1,0,1,0,1,1,1,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1,1,1,0,1,1,0,0,1,0,1,1,0,0,0,0,0,1,1,1,1,1,0,0,1,1,0,0,1,1,1,1,1,1,0,1,1,1,1,1,1,1,0,1,1,1,0,1,1,1,1,1,0,1,0,0,1,1,1,1,1,1,1,0,0,0,0,0,1,1,1,0,1,1,0,0,0,0,0,0,1,0,0,1,1,1,0,0,0],"noise":[0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"test":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"lang":[null,null,"YAML","YAML","YAML","YAML","YAML","YAML","YAML",null,null,"Markdown",null,"Markdown","Markdown","JavaScript",null,null,null,"JavaScript","JavaScript","JavaScript","JavaScript","JavaScript",null,null,null,"JavaScript","JavaScript","CSS","HTML","HTML","HTML","JavaScript",null,null,null,null,null,"JavaScript","JavaScript","JavaScript","Markdown","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript",null,null,"JavaScript","JavaScript",null,null,null,"JavaScript","JavaScript","JavaScript","CSS",null,null,"JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","CSS","JavaScript","JavaScript",null,null,null,null,null,null,null,"JavaScript","JavaScript","HTML","JavaScript","JavaScript","JavaScript","CSS",null,"JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript",null,"JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JSON","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript",null,null,"HTML",null,null,null,null,null,null,null,null,null,null,null,null,"HTML",null,null,"HTML",null,"HTML",null,"JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript","JavaScript"]}}</script>
+<script>/* firstlook interactive report: vanilla JS, no dependencies. */
+(function () {
+  "use strict";
+  var D = JSON.parse(document.getElementById("data").textContent);
+  var F = D.files;
+  var NF = F.path.length;
+  var NOW = D.now;
+  var HAS_LINES = D.totals.lines > 0;
+
+  // ── helpers ──────────────────────────────────────────────────────────────
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function n(x) { return Number(x || 0).toLocaleString("en-US"); }
+  function pct(x) { return Math.round((x || 0) * 100) + "%"; }
+  function kloc(x) {
+    return x >= 1e6 ? (x / 1e6).toFixed(1) + "M" : x >= 1e4 ? Math.round(x / 1e3) + "k" : x >= 1e3 ? (x / 1e3).toFixed(1) + "k" : String(x || 0);
+  }
+  function date(t) { return t ? new Date(t * 1000).toISOString().slice(0, 10) : "—"; }
+  function monthName(t) { return new Date(t * 1000).toLocaleString("en-US", { month: "short", year: "numeric", timeZone: "UTC" }); }
+  function ago(t) {
+    if (!t) return "—";
+    var d = (NOW - t) / 86400;
+    if (d < 1) return "today";
+    if (d < 45) return Math.round(d) + "d ago";
+    if (d < 365 * 1.5) return Math.round(d / 30.44) + "mo ago";
+    return (d / 365.25).toFixed(1) + "y ago";
+  }
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function person(i) { return i >= 0 && D.people[i] ? D.people[i] : null; }
+  function pname(i) { var p = person(i); return p ? p.name : i >= 0 ? "contributor #" + (i + 1) : "—"; }
+  function hue(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h % 360; }
+  function avatar(name) {
+    var parts = String(name).trim().split(/\s+/);
+    var ini = ((parts[0] || "?")[0] + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase();
+    return '<span class="avatar" style="background:hsl(' + hue(name) + ',55%,48%)">' + esc(ini) + "</span>";
+  }
+  function pathHtml(p, max) {
+    var i = p.lastIndexOf("/");
+    if (i < 0) return "<b>" + esc(p) + "</b>";
+    var dir = p.slice(0, i + 1);
+    // keep the file name whole; elide the middle of long folder paths
+    var room = Math.max(12, (max || 46) - (p.length - i));
+    if (dir.length > room) dir = dir.slice(0, Math.ceil(room / 2) - 1) + "…" + dir.slice(dir.length - Math.floor(room / 2));
+    return '<span class="dir">' + esc(dir) + "</span>" + esc(p.slice(i + 1));
+  }
+  function fileLink(p, inner) {
+    return D.blob ? '<a href="' + esc(D.blob + p.split("/").map(encodeURIComponent).join("/")) + '" target="_blank" rel="noopener" title="' + esc(p) + '">' + inner + "</a>" : '<span title="' + esc(p) + '">' + inner + "</span>";
+  }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function hex(c) { return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]; }
+  function mix(c1, c2, t) {
+    var a = hex(c1), b = hex(c2);
+    return "rgb(" + Math.round(lerp(a[0], b[0], t)) + "," + Math.round(lerp(a[1], b[1], t)) + "," + Math.round(lerp(a[2], b[2], t)) + ")";
+  }
+  function ramp(stops, t) {
+    t = Math.max(0, Math.min(1, t));
+    var seg = (stops.length - 1) * t;
+    var i = Math.min(stops.length - 2, Math.floor(seg));
+    return mix(stops[i], stops[i + 1], seg - i);
+  }
+  function luminance(rgb) {
+    var m = /(\d+),(\d+),(\d+)/.exec(rgb);
+    if (!m) return 1;
+    return (0.299 * m[1] + 0.587 * m[2] + 0.114 * m[3]) / 255;
+  }
+  function svgEl(tag, attrs) {
+    var el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (var k in attrs) el.setAttribute(k, attrs[k]);
+    return el;
+  }
+  var tip = document.createElement("div");
+  tip.className = "tip";
+  document.body.appendChild(tip);
+  function showTip(html, ev) {
+    tip.innerHTML = html;
+    tip.classList.add("on");
+    moveTip(ev);
+  }
+  function moveTip(ev) {
+    var w = tip.offsetWidth, h = tip.offsetHeight;
+    var x = ev.clientX + 14, y = ev.clientY + 14;
+    if (x + w > window.innerWidth - 8) x = ev.clientX - w - 14;
+    if (y + h > window.innerHeight - 8) y = ev.clientY - h - 14;
+    tip.style.left = Math.max(8, x) + "px";
+    tip.style.top = Math.max(8, y) + "px";
+  }
+  function hideTip() { tip.classList.remove("on"); }
+  function rows(pairs) {
+    return "<table>" + pairs.filter(Boolean).map(function (p) { return "<tr><td>" + esc(p[0]) + "</td><td>" + p[1] + "</td></tr>"; }).join("") + "</table>";
+  }
+
+  var PALETTE = ["#2563eb", "#ea580c", "#16a34a", "#9333ea", "#db2777", "#0891b2", "#ca8a04", "#4f46e5", "#dc2626", "#0d9488", "#65a30d", "#c026d3"];
+  var LANG_COLORS = { TypeScript: "#3178c6", JavaScript: "#e5b80b", Python: "#3572a5", Go: "#00add8", Rust: "#dea584", Java: "#b07219", Kotlin: "#a97bff", Swift: "#f05138", C: "#555555", "C++": "#f34b7d", "C#": "#178600", Ruby: "#cc342d", PHP: "#4f5d95", Elixir: "#6e4a7e", Dart: "#00b4ab", Vue: "#41b883", Svelte: "#ff3e00", Shell: "#89e051", Scala: "#c22d40", Haskell: "#5e5086", Lua: "#000080", Zig: "#ec915c", "Objective-C": "#438eff", Clojure: "#db5855", OCaml: "#3be133", Julia: "#a270ba", R: "#198ce7", SQL: "#e38c00", HCL: "#844fba", Nix: "#7e7eff" };
+
+  // ── page skeleton ────────────────────────────────────────────────────────
+  var SECTIONS = [
+    ["glance", "Overview"],
+    ["map", "Hotspot map"],
+    ["hotspots", "Hotspots"],
+    ["people", "People"],
+    ["knowledge", "Knowledge"],
+    ["activity", "Activity"],
+    ["fire", "Firefighting"],
+    ["coupling", "Coupling"],
+    ["health", "Health"],
+  ];
+  var app = document.getElementById("app");
+  app.className = "";
+  var T = D.totals;
+  var years = (T.last - T.first) / (365.25 * 86400);
+  var tfLevel = D.truckFactor.value <= 1 ? "risk" : D.truckFactor.value === 2 ? "warn" : "ok";
+  var title = D.web ? '<a href="' + esc(D.web) + '" target="_blank" rel="noopener">' + esc(D.repo) + "</a>" : esc(D.repo);
+
+  app.innerHTML =
+    '<header class="top"><div class="top-inner">' +
+    '<div class="brand"><span class="dot"></span>firstlook <span class="repo">' + esc(D.repo) + "</span></div>" +
+    '<nav class="toc">' + SECTIONS.map(function (s) { return '<a href="#' + s[0] + '">' + s[1] + "</a>"; }).join("") + "</nav>" +
+    '<button class="icon-btn" id="theme" title="Toggle theme">◐</button>' +
+    "</div></header><main>" +
+    '<div class="hero" id="glance"><div><h1>' + title + (D.scope.length ? ' <span class="muted" style="font-weight:500">(' + esc(D.scope.join(", ")) + ")</span>" : "") + "</h1>" +
+    '<div class="sub">' + date(T.first) + " → " + date(T.last) + " · last commit " + ago(T.last) + " · window " + monthName(D.window.from) + " – " + monthName(D.window.to) + "</div></div>" +
+    '<div class="stats">' +
+    stat("Commits", n(T.commits), T.merges ? n(T.merges) + " merges" : "") +
+    stat("Contributors", n(T.contributors), D.activity.activeLast6 + " active") +
+    (HAS_LINES ? stat("Lines of code", kloc(T.lines), n(T.files) + " files") : stat("Files", n(T.files), "")) +
+    stat("History", years >= 1 ? years.toFixed(1) : Math.max(1, Math.round(years * 12)), years >= 1 ? "years" : "months") +
+    stat("Truck factor", '<span style="color:var(--' + tfLevel + ')">' + D.truckFactor.value + "</span>", "people") +
+    stat("Releases / yr", D.releases.lastYear, D.releases.last ? "last " + ago(D.releases.last.time) : "no tags") +
+    "</div>" +
+    langBar() +
+    notes() +
+    '<div class="insights" id="insights"></div></div>' +
+    section("map", 1, "Hotspot map", "Every file at HEAD, sized by lines of code. Color it by what you want to find: where change concentrates, where bugs get fixed, what nobody has touched in years, who knows what, and which code was abandoned. Click a folder to zoom in.",
+      '<div class="seg" id="mode"><button data-m="churn" class="on">Churn</button><button data-m="bugs">Bug fixes</button><button data-m="age">Code age</button><button data-m="owner">Knowledge</button><button data-m="orphan">Abandoned</button></div>' +
+      '<input class="search" id="mapsearch" placeholder="Find file…" autocomplete="off">' +
+      '<label class="chk"><input type="checkbox" id="showtests" checked> tests</label>' +
+      '<label class="chk"><input type="checkbox" id="shownoise"> generated & lockfiles</label>') +
+    '<div class="card map-wrap"><div class="crumbs" id="crumbs"></div><svg id="treemap"></svg><div class="legend" id="legend"></div></div></section>' +
+    section("hotspots", 2, "Where to look first", "Files that change the most in the window, files that keep getting bug fixes, and the ones that are both. Following Tornhill, change frequency is the strongest single predictor of where trouble is; size shows how much code is behind it.", "") +
+    '<div class="grid3"><div class="card"><div class="tabs" id="hstabs"><button data-t="churn" class="on">Most changed</button><button data-t="bugs">Bug clusters</button><button data-t="all">All files</button></div><div class="tbl-wrap" id="hstable"></div></div>' +
+    '<div class="card pad"><h3>◆ Keeps breaking</h3><div id="risky"></div><div class="explain">In both top lists: <b>high churn and high bug-fix count</b>. These files get patched again and again without the underlying problem being fixed. Read them before anything else.</div></div></div></section>' +
+    section("people", 3, "Who built this", "Contributors ranked by commits (bots excluded, aliases merged). <b>Knows</b> counts files where the person has degree-of-authorship, the measure behind the truck factor.", "") +
+    '<div class="grid2" style="margin-bottom:14px"><div class="card pad" id="tfcard"></div><div class="card pad" id="activecard"></div></div>' +
+    '<div class="card"><div class="tbl-wrap" id="peopletable"></div></div></section>' +
+    section("knowledge", 4, "Who knows which part", "Each area's main author by degree of authorship, weighted by lines. <b>Bus</b> is how many people cover half of the area. <b>Abandoned</b> is code whose authors have all left and that nobody still active has touched.", "") +
+    '<div class="card"><div class="tbl-wrap" id="areatable"></div></div></section>' +
+    section("activity", 5, "Is it accelerating or dying", "Commits per month (bars), active people per month (line) and release tags (ticks).", '<div class="seg" id="range"><button data-r="24" class="on">24 months</button><button data-r="60">5 years</button><button data-r="all">All</button></div>') +
+    '<div class="card pad"><svg class="chart" id="timeline" height="260"></svg><div class="chart-legend"><span><i style="background:var(--accent)"></i>commits</span><span><i style="background:var(--violet)"></i>active people</span><span><i style="background:var(--blue)"></i>release tags</span></div><div class="explain" id="trend"></div></div></section>' +
+    section("fire", 6, "How often is the team firefighting", "Reverts, hotfixes and rollbacks in the window. A handful a year is normal; every couple of weeks means the team does not trust its deploys. Zero can also mean vague commit messages.", "") +
+    '<div class="grid2"><div class="card pad" id="firecard"></div><div class="card pad" id="releasecard"></div></div></section>' +
+    section("coupling", 7, "What changes together", "File pairs that keep landing in the same commits (last 24 months). Pairs across areas with no test relationship are hidden dependencies: change one, and you will probably have to change the other.", "") +
+    '<div class="card" id="couplecard"></div></section>' +
+    section("health", 8, "Code health signals", "", "") +
+    '<div class="grid2"><div class="card pad"><h3>Code age</h3><div class="agebars" id="agebars"></div><div class="explain" id="ageexplain"></div></div><div class="card pad"><h3>Engineering habits</h3><div class="kv" id="quality"></div></div></div></section>' +
+    methodHtml() +
+    '<footer><span>Generated by <a href="https://github.com/0718lol/firstlook" target="_blank" rel="noopener">firstlook</a> v' + esc(D.version) + "</span><span>" + esc(new Date(D.generated).toLocaleString()) + "</span><span>Read-only analysis of git history. Nothing was uploaded.</span></footer>" +
+    "</main>";
+
+  function stat(k, v, small) {
+    return '<div class="stat"><div class="k">' + k + '</div><div class="v">' + v + (small ? "<small>" + small + "</small>" : "") + "</div></div>";
+  }
+  function section(id, num, title, desc, tools) {
+    return '<section id="' + id + '"><div class="sec-head"><h2><span class="n">' + String(num).padStart(2, "0") + "</span>" + title + "</h2>" + (desc ? "<p>" + desc + "</p>" : "") + (tools ? '<div class="tools">' + tools + "</div>" : "") + "</div>";
+  }
+  function langBar() {
+    if (!D.languages.length) return "";
+    var bar = D.languages.map(function (l) { return '<span style="width:' + (l.share * 100).toFixed(2) + "%;background:" + (LANG_COLORS[l.name] || "hsl(" + hue(l.name) + ",45%,55%)") + '" title="' + esc(l.name) + " " + pct(l.share) + '"></span>'; }).join("");
+    var legend = D.languages.slice(0, 8).map(function (l) { return "<span><i style=\"background:" + (LANG_COLORS[l.name] || "hsl(" + hue(l.name) + ",45%,55%)") + '"></i>' + esc(l.name) + " " + (l.share >= 0.01 ? pct(l.share) : "<1%") + "</span>"; }).join("");
+    return '<div><div class="langbar">' + bar + '</div><div class="langs">' + legend + "</div></div>";
+  }
+  function notes() {
+    var out = [];
+    if (D.shallow) out.push("Shallow clone: history is incomplete, numbers are underestimates. Run <code>git fetch --unshallow</code>.");
+    if (D.window.anchored) out.push("No commits in the last 6 months: windows end at the last commit (" + monthName(D.window.to) + ").");
+    if (!HAS_LINES) out.push("Line counts unavailable: the map is sized by commits instead.");
+    return out.map(function (s) { return '<div class="note">' + s + "</div>"; }).join("");
+  }
+  function methodHtml() {
+    return '<details class="method"><summary>How these numbers are computed</summary><dl>' +
+      "<dt>Window</dt><dd>Hotspots, bug clusters and firefighting use the last " + D.window.months + " months (ending at the last commit for dormant repos). Coupling uses 24 months. Active means a commit in the last 6 months; left means none in 12.</dd>" +
+      "<dt>Noise filter</dt><dd>Lockfiles, changelogs, release bookkeeping, generated / vendored / build output, translation catalogs and bot commits (dependabot, renovate, github-actions…) are excluded from rankings. Docs are excluded from hotspots.</dd>" +
+      "<dt>Renames</dt><dd>History follows <code>git mv</code> so a file keeps its commits under its current name.</dd>" +
+      '<dt>Hotspot score</dt><dd>Change frequency in the window × indentation complexity (log-scaled), each normalised to the repo maximum. Indentation is <a href="https://codescene.io/docs/guides/technical/hotspots.html" target="_blank" rel="noopener">CodeScene\'s</a> language-neutral complexity proxy; relative churn follows Nagappan &amp; Ball (ICSE 2005).</dd>' +
+      '<dt>Bug clusters</dt><dd>Ranked by a <a href="https://github.com/igrigorik/bugspots" target="_blank" rel="noopener">Bugspots</a> score: each bug-fix commit weighs 1 / (1 + e<sup>−12t+12</sup>), t = its position in the repo\'s lifetime, so recent fixes dominate.</dd>' +
+      "<dt>Identities</dt><dd>Aliases with the same email or name are merged; <code>Co-authored-by:</code> trailers credit every co-author; AI assistants and bots are dropped.</dd>" +
+      "<dt>Bug fix</dt><dd>Commit subject mentions fix / bug / crash / regression / hotfix / leak…, excluding typo, lint, format and docs/chore/ci commits.</dd>" +
+      '<dt>Degree of authorship</dt><dd>DOA = 3.293 + 1.098·FA + 0.164·DL − 0.321·ln(1 + AC) per file and person (first authorship, own deliveries, others\' changes). Authors have normalised DOA ≥ 0.75 and DOA ≥ 3.293. <a href="https://arxiv.org/abs/1604.06766" target="_blank" rel="noopener">Avelino et al., ICPC 2016</a>.</dd>' +
+      "<dt>Truck factor</dt><dd>Repeatedly remove the person who authors the most files until more than half of the files have no author left. The number removed is the truck factor. The <i>current</i> truck factor runs the same algorithm counting only people with a commit in the last 12 months.</dd>" +
+      "<dt>Abandoned code</dt><dd>Files whose DOA authors have all left and that no still-active person has ever committed to, weighted by lines.</dd>" +
+      "<dt>Change coupling</dt><dd>degree = shared commits / average commits of the two files, over commits touching 2–30 files; at least 3–5 shared commits and 30 % degree (code-maat defaults).</dd>" +
+      "<dt>Firefighting</dt><dd>Reverts, hotfixes, rollbacks, emergency / urgent / incident commits.</dd>" +
+      "</dl></details>";
+  }
+
+  // ── theme ────────────────────────────────────────────────────────────────
+  var root = document.documentElement;
+  try { var saved = localStorage.getItem("firstlook-theme"); if (saved) root.setAttribute("data-theme", saved); } catch (e) {}
+  $("#theme").onclick = function () {
+    var dark = root.getAttribute("data-theme") ? root.getAttribute("data-theme") === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    root.setAttribute("data-theme", dark ? "light" : "dark");
+    try { localStorage.setItem("firstlook-theme", root.getAttribute("data-theme")); } catch (e) {}
+    drawTimeline();
+  };
+
+  // ── insights ─────────────────────────────────────────────────────────────
+  var TOPIC_TARGET = { hotspot: "hotspots", people: "people", knowledge: "knowledge", activity: "activity", firefighting: "fire", coupling: "coupling", tests: "health", releases: "fire", signal: "health", age: "health" };
+  var BADGE = { risk: "!", warn: "!", ok: "✓", info: "i" };
+  $("#insights").innerHTML = D.insights.map(function (i) {
+    return '<div class="insight ' + i.level + '" data-go="' + (TOPIC_TARGET[i.topic] || "") + '"><span class="badge">' + BADGE[i.level] + '</span><div><div class="topic">' + esc(i.topic) + '</div><div class="t">' + esc(i.text) + "</div>" +
+      (i.evidence ? '<div class="ev"><b>Evidence</b> ' + esc(i.evidence) + "</div>" : "") +
+      (i.caveat ? '<div class="ev"><b>But</b> ' + esc(i.caveat) + "</div>" : "") +
+      (i.ask && i.ask.length ? '<div class="ev"><b>Ask</b> ' + esc(i.ask.join(", ")) + "</div>" : "") +
+      "</div></div>";
+  }).join("");
+  $$(".insight[data-go]").forEach(function (el) {
+    el.onclick = function () { var t = document.getElementById(el.getAttribute("data-go")); if (t) t.scrollIntoView(); };
+  });
+
+  // ── hotspot map (squarified treemap) ─────────────────────────────────────
+  var mapState = { mode: "churn", path: "", search: "", tests: true, noise: false };
+  var maxRecent = 1, maxFixes = 1;
+  for (var i = 0; i < NF; i++) {
+    if (!F.noise[i] && F.recent[i] > maxRecent) maxRecent = F.recent[i];
+    if (!F.noise[i] && F.fixes[i] > maxFixes) maxFixes = F.fixes[i];
+  }
+  var riskySet = {};
+  D.risky.forEach(function (i) { riskySet[i] = 1; });
+
+  function buildTree() {
+    var rootNode = { name: D.repo, path: "", dir: true, children: {}, value: 0 };
+    for (var i = 0; i < NF; i++) {
+      if (F.noise[i] && !mapState.noise) continue;
+      if (F.test[i] && !mapState.tests) continue;
+      var size = HAS_LINES ? F.lines[i] : Math.max(1, F.commits[i]);
+      if (!size) continue;
+      var parts = F.path[i].split("/");
+      var node = rootNode;
+      for (var k = 0; k < parts.length - 1; k++) {
+        var key = parts[k];
+        if (!node.children[key]) node.children[key] = { name: key, path: parts.slice(0, k + 1).join("/"), dir: true, children: {}, value: 0 };
+        node = node.children[key];
+      }
+      node.children["\u0000" + parts[parts.length - 1]] = { name: parts[parts.length - 1], path: F.path[i], dir: false, idx: i, value: size };
+    }
+    (function finish(node) {
+      if (!node.dir) return node.value;
+      var kids = Object.keys(node.children).map(function (k) { return node.children[k]; });
+      var total = 0, recent = 0, fixes = 0, last = 0, orphan = 0, owners = {}, count = 0, mr = 0, mf = 0;
+      kids.forEach(function (c) {
+        total += finish(c);
+        if (c.dir) {
+          recent += c.recent; fixes += c.fixes; last = Math.max(last, c.last); orphan += c.orphanLines; count += c.count;
+          mr = Math.max(mr, c.maxRecent); mf = Math.max(mf, c.maxFixes);
+          for (var o in c.owners) owners[o] = (owners[o] || 0) + c.owners[o];
+        } else {
+          var i = c.idx;
+          recent += F.recent[i]; fixes += F.fixes[i]; last = Math.max(last, F.last[i]); count++;
+          mr = Math.max(mr, F.recent[i]); mf = Math.max(mf, F.fixes[i]);
+          if (F.orphan[i]) orphan += c.value;
+          if (F.owner[i] >= 0) owners[F.owner[i]] = (owners[F.owner[i]] || 0) + c.value;
+        }
+      });
+      kids.sort(function (a, b) { return b.value - a.value; });
+      node.kids = kids;
+      node.maxRecent = mr; node.maxFixes = mf;
+      node.value = total; node.recent = recent; node.fixes = fixes; node.last = last; node.orphanLines = orphan; node.owners = owners; node.count = count;
+      var best = -1, bestV = 0;
+      for (var o2 in owners) if (owners[o2] > bestV) { bestV = owners[o2]; best = +o2; }
+      node.owner = best; node.ownerShare = total ? bestV / total : 0;
+      return total;
+    })(rootNode);
+    return rootNode;
+  }
+  var tree = buildTree();
+  function findNode(path) {
+    if (!path) return tree;
+    var node = tree;
+    var parts = path.split("/");
+    for (var k = 0; k < parts.length; k++) {
+      var next = node.children[parts[k]];
+      if (!next) return tree;
+      node = next;
+    }
+    return node;
+  }
+
+  // squarify: lay out values (sorted desc) into rect x,y,w,h
+  function squarify(items, x, y, w, h) {
+    var out = [];
+    var total = 0;
+    items.forEach(function (it) { total += it.value; });
+    if (!total || w <= 0 || h <= 0) return out;
+    var scale = (w * h) / total;
+    var rest = items.map(function (it) { return { it: it, a: it.value * scale }; });
+    while (rest.length) {
+      var short = Math.min(w, h);
+      var row = [], rowSum = 0, worst = Infinity;
+      while (rest.length) {
+        var next = rest[0];
+        var s = rowSum + next.a;
+        var maxA = Math.max(next.a, row.length ? row[0].a : 0), minA = Math.min(next.a, row.length ? row[row.length - 1].a : next.a);
+        var wr = Math.max((short * short * maxA) / (s * s), (s * s) / (short * short * minA));
+        if (row.length && wr > worst) break;
+        worst = wr; row.push(next); rowSum = s; rest.shift();
+      }
+      var thick = rowSum / short;
+      var off = 0;
+      row.forEach(function (r) {
+        var len = r.a / thick;
+        if (w >= h) out.push({ it: r.it, x: x, y: y + off, w: thick, h: len });
+        else out.push({ it: r.it, x: x + off, y: y, w: len, h: thick });
+        off += len;
+      });
+      if (w >= h) { x += thick; w -= thick; } else { y += thick; h -= thick; }
+    }
+    return out;
+  }
+
+  var AGE_MAX = 60 * 30.44 * 86400;
+  function nodeColor(node) {
+    var m = mapState.mode;
+    var leaf = !node.dir;
+    var i = node.idx;
+    // a folder too small to open shows its hottest file
+    var recent = leaf ? F.recent[i] : node.maxRecent;
+    var fixes = leaf ? F.fixes[i] : node.maxFixes;
+    if (m === "churn") return recent > 0 ? ramp(["#fde7d3", "#fb923c", "#c2410c", "#7c2d12"], Math.log(1 + recent) / Math.log(1 + maxRecent)) : "var(--cool)";
+    if (m === "bugs") return fixes > 0 ? ramp(["#fde2e2", "#f87171", "#b91c1c", "#6b1010"], Math.log(1 + fixes) / Math.log(1 + maxFixes)) : "var(--cool)";
+    if (m === "age") {
+      var last = leaf ? F.last[i] : node.last;
+      if (!last) return "var(--cool)";
+      var age = Math.max(0, NOW - last);
+      return ramp(["#1d4ed8", "#60a5fa", "#bfdbfe", "#d6d3ce"], Math.sqrt(Math.min(1, age / AGE_MAX)));
+    }
+    if (m === "owner") {
+      var o = leaf ? F.owner[i] : node.owner;
+      var c = ownerColor(o);
+      return c;
+    }
+    if (m === "orphan") {
+      if (leaf) return F.orphan[i] ? "#dc2626" : F.owner[i] >= 0 && person(F.owner[i]) && person(F.owner[i]).departed ? "#fca5a5" : "var(--cool)";
+      var share = node.value ? node.orphanLines / node.value : 0;
+      return share > 0 ? ramp(["#fde2e2", "#dc2626"], Math.min(1, share * 1.5)) : "var(--cool)";
+    }
+    return "var(--cool)";
+  }
+  var ownerRank = {};
+  function computeOwnerRank(node) {
+    var list = Object.keys(node.owners || {}).map(function (k) { return [+k, node.owners[k]]; }).sort(function (a, b) { return b[1] - a[1]; });
+    ownerRank = {};
+    list.slice(0, PALETTE.length).forEach(function (e, k) { ownerRank[e[0]] = k; });
+    return list;
+  }
+  function ownerColor(o) {
+    if (o < 0 || ownerRank[o] === undefined) return "var(--cool)";
+    var c = PALETTE[ownerRank[o]];
+    var p = person(o);
+    return p && p.departed ? mix(c, "#d6d3ce", 0.6) : c;
+  }
+
+  var svg = $("#treemap");
+  var searchHits = null;
+  // change-coupling partners per file, for hover lines on the map
+  var COUPLE = {};
+  (D.couplingGraph || []).forEach(function (e) {
+    (COUPLE[e[0]] = COUPLE[e[0]] || []).push([e[1], e[2]]);
+    (COUPLE[e[1]] = COUPLE[e[1]] || []).push([e[0], e[2]]);
+  });
+  var leafPos = {};
+  var coupleLayer = null;
+  function showCoupling(idx) {
+    if (!coupleLayer) return;
+    coupleLayer.innerHTML = "";
+    var me = leafPos[idx];
+    var list = idx === undefined ? null : COUPLE[idx];
+    if (!me || !list) return;
+    list.forEach(function (e) {
+      var p = leafPos[e[0]];
+      if (!p) return;
+      coupleLayer.appendChild(svgEl("line", { x1: me.x, y1: me.y, x2: p.x, y2: p.y, class: "cline", "stroke-width": (1 + e[1] * 3).toFixed(1) }));
+      coupleLayer.appendChild(svgEl("circle", { cx: p.x, cy: p.y, r: 3.5, class: "cdot" }));
+    });
+    coupleLayer.appendChild(svgEl("circle", { cx: me.x, cy: me.y, r: 4.5, class: "cdot me" }));
+  }
+  function drawMap() {
+    var node = findNode(mapState.path);
+    var W = svg.clientWidth || 1000;
+    var H = svg.clientHeight || 560;
+    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+    svg.innerHTML = "";
+    leafPos = {};
+    var ownersList = computeOwnerRank(node);
+    var frag = document.createDocumentFragment();
+    var drawn = 0;
+    function layout(nd, x, y, w, h, depth) {
+      if (w < 1 || h < 1) return;
+      if (!nd.dir) {
+        drawLeaf(nd, x, y, w, h);
+        return;
+      }
+      var head = depth > 0 && h > 34 && w > 48 ? 15 : 0;
+      var canRecurse = depth < 14 && w * h > 700 && w > 14 && h > 14 && drawn < 9000;
+      if (depth > 0) {
+        if (!canRecurse) { drawLeaf(nd, x, y, w, h); return; }
+        var box = svgEl("rect", { x: x + 0.5, y: y + 0.5, width: Math.max(0, w - 1), height: Math.max(0, h - 1), class: "dir" });
+        box.__node = nd;
+        frag.appendChild(box);
+        if (head) {
+          var hr = svgEl("rect", { x: x + 1, y: y + 1, width: Math.max(0, w - 2), height: head - 1, class: "dirhead" });
+          hr.__node = nd;
+          frag.appendChild(hr);
+          var label = svgEl("text", { x: x + 5, y: y + 11.5, class: "dir-label" });
+          label.textContent = fit(nd.name + "/", w - 10, 6.4);
+          frag.appendChild(label);
+        }
+      }
+      var pad = depth > 0 ? 2 : 0;
+      var cells = squarify(nd.kids, x + pad, y + pad + head, w - 2 * pad, h - 2 * pad - head);
+      cells.forEach(function (c) { layout(c.it, c.x, c.y, c.w, c.h, depth + 1); });
+    }
+    function drawLeaf(nd, x, y, w, h) {
+      drawn++;
+      if (!nd.dir) leafPos[nd.idx] = { x: x + w / 2, y: y + h / 2 };
+      var r = svgEl("rect", { x: x, y: y, width: Math.max(0, w), height: Math.max(0, h), class: "file", fill: nodeColor(nd) });
+      r.__node = nd;
+      if (searchHits) {
+        var hit = nd.dir ? searchHits.dirs[nd.path] : searchHits.files[nd.idx];
+        if (hit) r.classList.add("hl"); else r.classList.add("dim");
+      }
+      frag.appendChild(r);
+      if (!nd.dir && riskySet[nd.idx] && w > 14 && h > 14) {
+        var dmd = svgEl("text", { x: x + w - 12, y: y + 13, class: "file-label", style: "fill:#fff;font-weight:700" });
+        dmd.textContent = "◆";
+        frag.appendChild(dmd);
+      }
+      if (w > 46 && h > 16) {
+        var fill = nodeColor(nd);
+        var dark = fill.indexOf("rgb") === 0 ? luminance(fill) < 0.55 : fill.charAt(0) === "#" && mapState.mode === "owner";
+        var t = svgEl("text", { x: x + 4, y: y + 12, class: "file-label", style: dark ? "fill:#fff" : "fill:#1b1b18" });
+        t.textContent = fit(nd.name + (nd.dir ? "/" : ""), w - 8 - (riskySet[nd.idx] ? 12 : 0), 6);
+        frag.appendChild(t);
+        if (h > 30 && w > 60) {
+          var t2 = svgEl("text", { x: x + 4, y: y + 25, class: "file-label", style: (dark ? "fill:#fff" : "fill:#1b1b18") + ";opacity:.7" });
+          t2.textContent = fit(leafSub(nd), w - 8, 6);
+          frag.appendChild(t2);
+        }
+      }
+    }
+    layout(node, 0, 0, W, H, 0);
+    svg.appendChild(frag);
+    coupleLayer = svgEl("g", { class: "couple" });
+    svg.appendChild(coupleLayer);
+    drawCrumbs(node);
+    drawLegend(ownersList);
+  }
+  function fit(s, width, charW) {
+    var max = Math.floor(width / charW);
+    if (max <= 1) return "";
+    return s.length <= max ? s : s.slice(0, max - 1) + "…";
+  }
+  function leafSub(nd) {
+    var m = mapState.mode;
+    var i = nd.idx;
+    if (nd.dir) return kloc(nd.value) + (HAS_LINES ? " lines" : "");
+    if (m === "churn") return F.recent[i] + " commits";
+    if (m === "bugs") return F.fixes[i] + " fixes";
+    if (m === "age") return ago(F.last[i]);
+    if (m === "owner") return pname(F.owner[i]);
+    if (m === "orphan") return F.orphan[i] ? "abandoned" : "";
+    return "";
+  }
+  function drawCrumbs(node) {
+    var parts = node.path ? node.path.split("/") : [];
+    var html = '<a data-p="">' + esc(D.repo) + "</a>";
+    parts.forEach(function (p, k) {
+      html += '<span class="sep">/</span>' + (k === parts.length - 1 ? '<span class="here">' + esc(p) + "</span>" : '<a data-p="' + esc(parts.slice(0, k + 1).join("/")) + '">' + esc(p) + "</a>");
+    });
+    html += '<span class="meta">' + n(node.count) + " files · " + kloc(node.value) + (HAS_LINES ? " lines" : " commits") + " · " + n(node.recent) + " commits in window</span>";
+    $("#crumbs").innerHTML = html;
+    $$("#crumbs a").forEach(function (a) { a.onclick = function () { mapState.path = a.getAttribute("data-p"); drawMap(); }; });
+  }
+  function drawLegend(ownersList) {
+    var m = mapState.mode;
+    var html = "";
+    if (m === "churn") html = "commits in window <span class=\"ramp\" style=\"background:linear-gradient(90deg,#fde7d3,#fb923c,#c2410c,#7c2d12)\"></span> 1 → " + maxRecent + ' · <i style="background:var(--cool)"></i>untouched · <span style="color:var(--risk)">◆</span> keeps breaking';
+    else if (m === "bugs") html = "bug-fix commits in window <span class=\"ramp\" style=\"background:linear-gradient(90deg,#fde2e2,#f87171,#b91c1c,#6b1010)\"></span> 1 → " + maxFixes;
+    else if (m === "age") html = "last changed: <span>today</span><span class=\"ramp\" style=\"background:linear-gradient(90deg,#1d4ed8,#60a5fa,#bfdbfe,#d6d3ce)\"></span><span>5+ years</span>";
+    else if (m === "owner") {
+      html = ownersList.slice(0, PALETTE.length).map(function (e) {
+        var p = person(e[0]);
+        return '<span><i style="background:' + ownerColor(e[0]) + '"></i>' + esc(pname(e[0])) + (p && p.departed ? ' <span class="faint">(left)</span>' : "") + "</span>";
+      }).join("") + '<span><i style="background:var(--cool)"></i>others</span>';
+    } else if (m === "orphan") html = '<span><i style="background:#dc2626"></i>abandoned: authors left, nobody active touched it</span><span><i style="background:#fca5a5"></i>main author left, others still around</span><span><i style="background:var(--cool)"></i>known by active people</span>';
+    $("#legend").innerHTML = html + '<span style="margin-left:auto" class="faint">size = ' + (HAS_LINES ? "lines of code" : "commits") + " · click a folder to zoom" + (D.blob ? ", a file to open it" : "") + "</span>";
+  }
+  svg.addEventListener("mousemove", function (ev) {
+    var nd = ev.target.__node;
+    if (!nd) { showCoupling(); return hideTip(); }
+    if (svg.__hover !== nd) { svg.__hover = nd; showCoupling(nd.dir ? undefined : nd.idx); }
+    showTip(nodeTip(nd), ev);
+  });
+  svg.addEventListener("mouseleave", function () { svg.__hover = null; showCoupling(); hideTip(); });
+  svg.addEventListener("click", function (ev) {
+    var nd = ev.target.__node;
+    if (!nd) return;
+    if (nd.dir) { mapState.path = nd.path; hideTip(); drawMap(); }
+    else if (D.blob) window.open(D.blob + nd.path.split("/").map(encodeURIComponent).join("/"), "_blank", "noopener");
+  });
+  function nodeTip(nd) {
+    if (nd.dir) {
+      return '<div class="p">' + esc(nd.path || D.repo) + "/</div>" + rows([
+        ["files", n(nd.count)],
+        [HAS_LINES ? "lines" : "commits", n(nd.value)],
+        ["commits in window", n(nd.recent)],
+        ["bug fixes in window", n(nd.fixes)],
+        ["main author", esc(pname(nd.owner)) + " " + pct(nd.ownerShare)],
+        nd.orphanLines ? ["abandoned", pct(nd.orphanLines / nd.value)] : null,
+        ["last change", ago(nd.last)],
+      ]);
+    }
+    var i = nd.idx;
+    var o = person(F.owner[i]);
+    return '<div class="p">' + esc(F.path[i]) + (riskySet[i] ? ' <span class="pill risk">◆ keeps breaking</span>' : "") + "</div>" + rows([
+      HAS_LINES ? ["lines", n(F.lines[i]) + (F.complexity[i] ? ' <span class="faint">· indent complexity ' + n(F.complexity[i]) + "</span>" : "")] : null,
+      F.hot[i] ? ["hotspot score", Math.round(F.hot[i] * 100) + "/100"] : null,
+      ["commits in window", n(F.recent[i])],
+      ["bug fixes in window", n(F.fixes[i])],
+      ["authors in window", n(F.authors[i])],
+      ["commits all time", n(F.commits[i])],
+      ["main author", o ? esc(o.name) + " " + pct(F.ownerShare[i]) + (o.departed ? " (left)" : "") : "—"],
+      F.orphan[i] ? ["status", '<span style="color:var(--risk)">abandoned</span>'] : null,
+      ["created", date(F.created[i])],
+      ["last change", ago(F.last[i])],
+      F.lang[i] ? ["language", esc(F.lang[i])] : null,
+      COUPLE[i] ? ["changes with", COUPLE[i].slice().sort(function (a, b) { return b[1] - a[1]; }).slice(0, 4).map(function (e) { return esc(F.path[e[0]].split("/").pop()) + ' <span class="faint">' + pct(e[1]) + "</span>"; }).join("<br>")] : null,
+    ]);
+  }
+  $$("#mode button").forEach(function (b) {
+    b.onclick = function () {
+      $$("#mode button").forEach(function (x) { x.classList.toggle("on", x === b); });
+      mapState.mode = b.getAttribute("data-m");
+      drawMap();
+    };
+  });
+  $("#showtests").onchange = function (e) { mapState.tests = e.target.checked; tree = buildTree(); mapState.path = findNode(mapState.path) === tree ? "" : mapState.path; drawMap(); };
+  $("#shownoise").onchange = function (e) { mapState.noise = e.target.checked; tree = buildTree(); drawMap(); };
+  var searchTimer;
+  $("#mapsearch").oninput = function (e) {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(function () {
+      var q = e.target.value.trim().toLowerCase();
+      if (!q) { searchHits = null; drawMap(); return; }
+      searchHits = { files: {}, dirs: {} };
+      var count = 0, onlyIdx = -1;
+      for (var i = 0; i < NF; i++) {
+        if (F.path[i].toLowerCase().indexOf(q) >= 0) {
+          searchHits.files[i] = 1; count++; onlyIdx = i;
+          var parts = F.path[i].split("/");
+          for (var k = 1; k < parts.length; k++) searchHits.dirs[parts.slice(0, k).join("/")] = 1;
+        }
+      }
+      // zoom to the folder of a unique match
+      if (count === 1) mapState.path = F.path[onlyIdx].split("/").slice(0, -1).join("/");
+      drawMap();
+    }, 120);
+  };
+
+  // ── hotspot tables ───────────────────────────────────────────────────────
+  function fileRow(i) {
+    return { i: i, hot: F.hot[i], bugScore: F.bugScore[i], path: F.path[i], recent: F.recent[i], fixes: F.fixes[i], authors: F.authors[i], lines: F.lines[i], last: F.last[i], commits: F.commits[i], owner: F.owner[i] };
+  }
+  var FILE_COLS = [
+    { k: "path", label: "File", l: true, fmt: function (r) { return fileLink(r.path, pathHtml(r.path)) + (riskySet[r.i] ? '<span class="diamond" title="keeps breaking">◆</span>' : "") + (r.authors === 1 && r.recent >= 5 ? '<span class="pill warn">one author</span>' : ""); }, cls: "path" },
+    { k: "hot", label: "Hotspot", fmt: function (r) { return r.hot ? bar(r.hot, 1, "") + Math.round(r.hot * 100) : '<span class="faint">—</span>'; } },
+    { k: "recent", label: "Commits", fmt: function (r) { return r.recent; } },
+    { k: "fixes", label: "Fixes", fmt: function (r) { return r.fixes ? bar(r.fixes, maxFixes, "risk") + r.fixes : '<span class="faint">0</span>'; } },
+    { k: "authors", label: "Authors" },
+    HAS_LINES ? { k: "lines", label: "Lines", fmt: function (r) { return kloc(r.lines); } } : null,
+    { k: "owner", label: "Main author", l: true, fmt: function (r) { var p = person(r.owner); return p ? esc(p.name) + (p.departed ? ' <span class="faint">(left)</span>' : "") : "—"; }, sort: function (r) { return pname(r.owner); } },
+    { k: "last", label: "Last change", fmt: function (r) { return ago(r.last); } },
+  ].filter(Boolean);
+  function bar(v, max, cls) {
+    return '<span class="hbar-track" style="width:44px"><span style="width:' + Math.round(Math.min(1, v / (max > 0 ? max : 1)) * 100) + "%" + (cls === "risk" ? ";background:var(--risk)" : "") + '"></span></span>';
+  }
+  function table(el, cols, data, opts) {
+    opts = opts || {};
+    var state = { k: opts.sort || null, asc: false, limit: opts.limit || 200 };
+    function render() {
+      var rowsSorted = data.slice();
+      if (state.k) {
+        var col = cols.filter(function (c) { return c.k === state.k; })[0];
+        var key = col && col.sort ? col.sort : function (r) { return r[state.k]; };
+        rowsSorted.sort(function (a, b) {
+          var x = key(a), y = key(b);
+          var cmp = typeof x === "string" ? x.localeCompare(y) : x - y;
+          return state.asc ? cmp : -cmp;
+        });
+      }
+      var shown = rowsSorted.slice(0, state.limit);
+      el.innerHTML = '<table class="t"><thead><tr>' + cols.map(function (c) {
+        return '<th class="' + (c.l ? "l " : "") + (state.k === c.k ? "sorted" + (state.asc ? " asc" : "") : "") + '"' + (c.k && c.nosort !== true ? ' data-k="' + c.k + '"' : "") + ">" + c.label + "</th>";
+      }).join("") + "</tr></thead><tbody>" + (shown.length ? shown.map(function (r) {
+        return "<tr>" + cols.map(function (c) { return '<td class="' + (c.l ? "l " : "") + (c.cls || "") + '">' + (c.fmt ? c.fmt(r) : esc(r[c.k])) + "</td>"; }).join("") + "</tr>";
+      }).join("") : '<tr><td colspan="' + cols.length + '" class="l empty">' + (opts.empty || "Nothing here.") + "</td></tr>") + "</tbody></table>" +
+        (rowsSorted.length > state.limit ? '<div class="empty"><a href="javascript:void 0" class="more">Show ' + Math.min(200, rowsSorted.length - state.limit) + " more" + (rowsSorted.length - state.limit > 200 ? " (" + n(rowsSorted.length - state.limit) + " hidden)" : "") + "</a></div>" : "");
+      $$("th[data-k]", el).forEach(function (th) {
+        th.onclick = function () {
+          var k = th.getAttribute("data-k");
+          if (state.k === k) state.asc = !state.asc; else { state.k = k; state.asc = typeof data[0] !== "undefined" && typeof data[0][k] === "string"; }
+          render();
+        };
+      });
+      var more = $(".more", el);
+      if (more) more.onclick = function () { state.limit += 200; render(); };
+    }
+    render();
+  }
+  var allRows = null;
+  function showHotspotTab(t) {
+    $$("#hstabs button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-t") === t); });
+    var el = $("#hstable");
+    if (t === "churn") table(el, FILE_COLS, D.churn.map(fileRow), { empty: "No file changes in this window." });
+    else if (t === "bugs") table(el, FILE_COLS, D.bugs.map(fileRow), { empty: "No bug-fix commits in this window, or commit messages don't say." });
+    else {
+      if (!allRows) { allRows = []; for (var i = 0; i < NF; i++) if (!F.noise[i] && F.commits[i]) allRows.push(fileRow(i)); }
+      table(el, FILE_COLS, allRows, { sort: "recent", limit: 100 });
+    }
+  }
+  $$("#hstabs button").forEach(function (b) { b.onclick = function () { showHotspotTab(b.getAttribute("data-t")); }; });
+  showHotspotTab("churn");
+  $("#risky").innerHTML = D.risky.length ? '<div class="risky-list">' + D.risky.map(function (i) {
+    return '<div class="risky-item"><span class="diamond">◆</span><span class="p" title="' + esc(F.path[i]) + '">' + fileLink(F.path[i], "<b>" + esc(F.path[i].split("/").pop()) + "</b>") + '<span class="d">' + esc(F.path[i].split("/").slice(0, -1).join("/")) + '/</span></span><span class="s">' + F.recent[i] + " commits<br>" + F.fixes[i] + " fixes</span></div>";
+  }).join("") + "</div>" : '<div class="empty" style="padding:0">No file is in both top lists. Change and bug fixes are not concentrated in the same place.</div>';
+
+  // ── people ───────────────────────────────────────────────────────────────
+  var tf = D.truckFactor;
+  $("#tfcard").innerHTML = "<h3>Truck factor</h3>" + (tf.considered ? '<div class="tf"><div class="big ' + tfLevel + '">' + tf.value + "</div><div>" +
+    (tf.value ? "If these " + (tf.value === 1 ? "person leaves" : tf.value + " people leave") + ", <b>" + pct(tf.orphanedAfter) + "</b> of " + n(tf.considered) + " files have nobody who knows them:" : "No single group holds most of the knowledge.") +
+    '<div class="chips">' + tf.people.map(function (i) { var p = person(i); return '<span class="chip' + (p && p.departed ? " gone" : "") + '" title="' + (p && p.departed ? "already left" : "") + '">' + esc(pname(i)) + "</span>"; }).join("") + "</div></div></div>" : '<div class="empty" style="padding:0">Not enough files with clear authorship.</div>') +
+    (tf.current && tf.considered ? '<div class="explain" style="margin-top:8px"><b>Counting only people still active: ' + tf.current.value + "</b>" + (tf.current.value ? " (" + tf.current.people.slice(0, 4).map(pname).map(esc).join(", ") + ")" : "") + ". " + pct(tf.current.orphanedNow) + " of files already have no active author.</div>" : "") +
+    '<div class="explain">Degree-of-authorship algorithm from Avelino et al. (2016).' + (tf.people.some(function (i) { var p = person(i); return p && p.departed; }) ? " <b>Struck-through names have already left</b>: that knowledge is already gone." : "") + (D.quality.squash ? " Squash-merge workflow detected: authorship reflects who merged." : "") + "</div>";
+  var top = D.people[0];
+  var act = D.activity;
+  $("#activecard").innerHTML = "<h3>Then and now</h3>" + '<div class="kv">' +
+    "<span>People active, last 6 months</span><span class=\"v\">" + act.activeLast6 + ' <span class="faint" style="font-weight:400">vs ' + act.activePrev6 + " before</span></span>" +
+    "<span>Ever contributed</span><span class=\"v\">" + n(D.people.length >= 300 ? T.contributors : D.people.length) + "</span>" +
+    (top ? "<span>Top contributor</span><span class=\"v\">" + esc(top.name) + ' <span class="faint" style="font-weight:400">' + pct(top.share) + (top.departed ? ", left " + ago(top.last) : "") + "</span></span>" : "") +
+    "<span>Abandoned code</span><span class=\"v\" style=\"color:var(--" + (D.knowledge.orphanShare >= 0.4 ? "risk" : D.knowledge.orphanShare >= 0.2 ? "warn" : "text") + ')">' + pct(D.knowledge.orphanShare) + ' <span class="faint" style="font-weight:400">' + n(D.knowledge.orphanFiles) + " files</span></span>" +
+    "<span>Bot commits excluded</span><span class=\"v\">" + n(T.bots) + "</span>" +
+    "</div>" + (top && top.departed && D.people.length > 1 ? '<div class="explain"><b>The top contributor has left.</b> The people who built this are not the ones maintaining it.</div>' : "");
+  var sparkMonths = 36;
+  function spark(monthly) {
+    var vals = monthly.slice(-sparkMonths);
+    var max = Math.max.apply(null, vals.concat([1]));
+    var w = 3, gap = 1, H = 20;
+    return '<svg class="spark" width="' + vals.length * (w + gap) + '" height="' + H + '">' + vals.map(function (v, k) {
+      var h = v ? Math.max(1.5, (v / max) * H) : 0;
+      return h ? '<rect x="' + k * (w + gap) + '" y="' + (H - h) + '" width="' + w + '" height="' + h + '" rx="0.5"' + (v ? "" : "") + "></rect>" : "";
+    }).join("") + "</svg>";
+  }
+  var PEOPLE_COLS = [
+    { k: "name", label: "Contributor", l: true, cls: "name", fmt: function (r) { return avatar(r.name) + esc(r.name); } },
+    { k: "commits", label: "Commits", fmt: function (r) { return n(r.commits); } },
+    { k: "share", label: "Share", fmt: function (r) { return bar(r.share, D.people[0] ? D.people[0].share : 1, "") + pct(r.share); } },
+    { k: "recent", label: "Last 6 mo", fmt: function (r) { return r.recent ? n(r.recent) + ' <span class="faint">' + pct(r.recentShare) + "</span>" : '<span class="faint">—</span>'; } },
+    { k: "files", label: "Knows", fmt: function (r) { return r.files ? n(r.files) + " files" : '<span class="faint">—</span>'; } },
+    { k: "spark", label: "Last 3 years", nosort: true, fmt: function (r) { return r.monthly && r.monthly.length ? spark(r.monthly) : ""; } },
+    { k: "first", label: "Since", fmt: function (r) { return date(r.first).slice(0, 7); } },
+    { k: "last", label: "Status", fmt: function (r) { return r.departed ? '<span class="status gone">left ' + ago(r.last) + "</span>" : r.recent ? '<span class="status active">active</span>' : '<span class="status quiet">quiet · ' + ago(r.last) + "</span>"; } },
+  ];
+  table($("#peopletable"), PEOPLE_COLS, D.people, { sort: "commits", limit: 25 });
+
+  // ── knowledge (areas) ────────────────────────────────────────────────────
+  var AREA_COLS = [
+    { k: "path", label: "Area", l: true, cls: "path", fmt: function (r) { return '<a href="#map" data-area="' + esc(r.path) + '">' + esc(r.path) + (r.path === "(root)" ? "" : "/") + "</a>"; } },
+    HAS_LINES ? { k: "lines", label: "Lines", fmt: function (r) { return kloc(r.lines); } } : null,
+    { k: "files", label: "Files", fmt: function (r) { return n(r.files); } },
+    { k: "owner", label: "Main author", l: true, fmt: function (r) { var p = person(r.owner); return p ? avatar(p.name) + esc(p.name) + ' <span class="faint">' + pct(r.ownerShare) + "</span>" + (p.departed ? ' <span class="pill warn">left</span>' : "") : "—"; }, sort: function (r) { return pname(r.owner); } },
+    { k: "busFactor", label: "Bus", fmt: function (r) { return r.busFactor <= 1 ? '<span style="color:var(--warn);font-weight:600">' + r.busFactor + "</span>" : r.busFactor; } },
+    { k: "orphanShare", label: "Abandoned", fmt: function (r) { return r.orphanShare >= 0.01 ? bar(r.orphanShare, 1, "risk") + pct(r.orphanShare) : '<span class="faint">—</span>'; } },
+    { k: "recent", label: "Commits (window)", fmt: function (r) { return n(r.recent); } },
+    { k: "fixes", label: "Fixes", fmt: function (r) { return n(r.fixes); } },
+    { k: "lastTouched", label: "Last change", fmt: function (r) { return ago(r.lastTouched); } },
+  ].filter(Boolean);
+  table($("#areatable"), AREA_COLS, D.areas, { sort: HAS_LINES ? "lines" : "files", limit: 20 });
+  $("#areatable").addEventListener("click", function (ev) {
+    var a = ev.target.closest("a[data-area]");
+    if (!a) return;
+    var p = a.getAttribute("data-area");
+    mapState.path = p === "(root)" ? "" : p;
+    $$("#mode button").forEach(function (x) { x.classList.toggle("on", x.getAttribute("data-m") === "owner"); });
+    mapState.mode = "owner";
+    drawMap();
+  });
+
+  // ── timeline ─────────────────────────────────────────────────────────────
+  var range = "24";
+  var tl = $("#timeline");
+  function drawTimeline() {
+    var months = act.months;
+    if (range !== "all") months = months.slice(-Number(range));
+    var W = tl.clientWidth || 1000, H = 260;
+    var m = { l: 34, r: 34, t: 16, b: 26 };
+    var iw = W - m.l - m.r, ih = H - m.t - m.b;
+    tl.setAttribute("viewBox", "0 0 " + W + " " + H);
+    tl.innerHTML = "";
+    if (!months.length) return;
+    var maxC = Math.max.apply(null, months.map(function (x) { return x.commits; }).concat([1]));
+    var maxA = Math.max.apply(null, months.map(function (x) { return x.authors; }).concat([1]));
+    var bw = iw / months.length;
+    var g = svgEl("g", {});
+    // grid + y axis
+    var ticks = niceTicks(maxC, 4);
+    ticks.forEach(function (v) {
+      var y = m.t + ih - (v / ticks[ticks.length - 1]) * ih;
+      g.appendChild(svgEl("line", { x1: m.l, x2: m.l + iw, y1: y, y2: y, class: "grid", stroke: "var(--line)" }));
+      var t = svgEl("text", { x: m.l - 6, y: y + 3, "text-anchor": "end", class: "axis" });
+      t.textContent = v >= 1000 ? (v / 1000) + "k" : v;
+      t.setAttribute("style", "font-size:10.5px;fill:var(--faint)");
+      g.appendChild(t);
+    });
+    var top = ticks[ticks.length - 1];
+    var aTicks = niceTicks(maxA, 4);
+    var aTop = aTicks[aTicks.length - 1];
+    aTicks.forEach(function (v) {
+      var y = m.t + ih - (v / aTop) * ih;
+      var t = svgEl("text", { x: m.l + iw + 6, y: y + 3, "text-anchor": "start" });
+      t.textContent = v;
+      t.setAttribute("style", "font-size:10.5px;fill:var(--violet);opacity:.8");
+      g.appendChild(t);
+    });
+    months.forEach(function (mo, k) {
+      var x = m.l + k * bw;
+      var h = (mo.commits / top) * ih;
+      var r = svgEl("rect", { x: x + Math.min(1, bw * 0.15), y: m.t + ih - h, width: Math.max(0.5, bw - Math.min(2, bw * 0.3)), height: h, class: "bar", rx: Math.min(2, bw / 4) });
+      r.__mo = mo;
+      g.appendChild(r);
+      if (mo.tags) g.appendChild(svgEl("line", { x1: x + bw / 2, x2: x + bw / 2, y1: m.t - 6, y2: m.t, class: "tagmark", stroke: "var(--blue)", "stroke-width": 2 }));
+      var showLabel = months.length <= 30 ? k % 3 === 0 : mo.month.slice(5) === "01" && (months.length <= 120 || Number(mo.month.slice(0, 4)) % Math.ceil(months.length / 120) === 0);
+      if (showLabel) {
+        var t = svgEl("text", { x: x + bw / 2, y: H - 8, "text-anchor": "middle" });
+        t.textContent = months.length <= 30 ? mo.month : mo.month.slice(0, 4);
+        t.setAttribute("style", "font-size:10.5px;fill:var(--faint)");
+        g.appendChild(t);
+      }
+    });
+    var d = months.map(function (mo, k) { return (k ? "L" : "M") + (m.l + k * bw + bw / 2).toFixed(1) + " " + (m.t + ih - (mo.authors / aTop) * ih).toFixed(1); }).join(" ");
+    g.appendChild(svgEl("path", { d: d, class: "authors", fill: "none", stroke: "var(--violet)", "stroke-width": 1.6 }));
+    var hover = svgEl("rect", { x: m.l, y: m.t, width: iw, height: ih, fill: "transparent" });
+    g.appendChild(hover);
+    tl.appendChild(g);
+    hover.addEventListener("mousemove", function (ev) {
+      var box = tl.getBoundingClientRect();
+      var x = ((ev.clientX - box.left) / box.width) * W;
+      var k = Math.max(0, Math.min(months.length - 1, Math.floor((x - m.l) / bw)));
+      var mo = months[k];
+      $$(".bar", tl).forEach(function (b, j) { b.classList.toggle("on", j === k); });
+      showTip('<div class="p">' + mo.month + "</div>" + rows([["commits", n(mo.commits)], ["active people", n(mo.authors)], mo.tags ? ["release tags", n(mo.tags)] : null]), ev);
+    });
+    hover.addEventListener("mouseleave", function () { hideTip(); $$(".bar", tl).forEach(function (b) { b.classList.remove("on"); }); });
+  }
+  function niceTicks(max, count) {
+    var step = Math.pow(10, Math.floor(Math.log10(max / count)));
+    [1, 2, 2.5, 5, 10].some(function (m) { if (max / (step * m) <= count) { step *= m; return true; } return false; });
+    var out = [];
+    for (var v = 0; v <= max + step * 0.999; v += step) out.push(Math.round(v * 100) / 100);
+    if (out.length < 2) out.push(step);
+    return out;
+  }
+  $$("#range button").forEach(function (b) {
+    b.onclick = function () {
+      $$("#range button").forEach(function (x) { x.classList.toggle("on", x === b); });
+      range = b.getAttribute("data-r");
+      drawTimeline();
+    };
+  });
+  var trendText = {
+    accelerating: "<b>Accelerating.</b> " + act.last6 + " commits in the last 6 months vs " + act.prev6 + " in the 6 before.",
+    steady: "<b>Steady.</b> " + act.last6 + " commits in the last 6 months vs " + act.prev6 + " in the 6 before.",
+    slowing: "<b>Slowing.</b> " + act.last6 + " commits in the last 6 months vs " + act.prev6 + " in the 6 before.",
+    dormant: "<b>Dormant.</b> No commits since " + date(T.last) + ".",
+    new: "<b>New project.</b> Less than a year of history.",
+  }[act.trend];
+  $("#trend").innerHTML = trendText + " " + act.activeLast6 + " people active now, " + act.activePrev6 + " in the half-year before." +
+    (act.drop ? ' <span style="color:var(--warn)">▲ ' + act.drop.month + ": activity halved (" + act.drop.before + "/month → " + act.drop.after + "/month). Did someone leave?</span>" : "") +
+    (D.activity.years.length > 1 ? '<div style="margin-top:6px" class="faint">by year: ' + D.activity.years.slice(-12).map(function (y) { return y.year + " " + n(y.commits); }).join(" · ") + "</div>" : "");
+
+  // ── firefighting & releases ──────────────────────────────────────────────
+  var ff = D.firefighting;
+  $("#firecard").innerHTML = "<h3>Reverts &amp; hotfixes</h3>" +
+    '<div class="tf" style="margin-bottom:10px"><div class="big ' + (ff.verdict === "frequent" ? "risk" : ff.verdict === "normal" ? "ok" : "") + '" style="font-size:40px">' + ff.count + '</div><div class="muted">in ' + D.window.months + " months · " + ff.perMonth + " a month · " + ff.reverts + " revert" + (ff.reverts === 1 ? "" : "s") + "<br>" +
+    (ff.verdict === "frequent" ? '<b style="color:var(--risk)">Frequent: the team doesn\'t trust its deploys.</b>' : ff.verdict === "normal" ? "Normal level." : "None: stable, or vague commit messages.") + "</div></div>" +
+    ff.recent.map(function (x) { return '<div class="fire"><span class="d">' + date(x.time) + "</span><span>" + esc(x.subject) + "</span></div>"; }).join("");
+  var rel = D.releases;
+  $("#releasecard").innerHTML = "<h3>Releases</h3>" + (rel.count ? '<div class="kv">' +
+    "<span>Release tags</span><span class=\"v\">" + n(rel.count) + "</span>" +
+    "<span>In the last 12 months</span><span class=\"v\">" + rel.lastYear + "</span>" +
+    "<span>Latest</span><span class=\"v\"><code>" + esc(rel.last.name) + "</code> " + ago(rel.last.time) + "</span>" +
+    (rel.medianGapDays !== undefined ? "<span>Typical gap</span><span class=\"v\">" + rel.medianGapDays + " days</span>" : "") +
+    "</div>" + '<div style="margin-top:12px">' + rel.recent.map(function (t) { return '<div class="fire"><span class="d">' + date(t.time) + "</span><span><code>" + esc(t.name) + "</code></span></div>"; }).join("") + "</div>" : '<div class="empty" style="padding:0">No version tags found.</div>');
+
+  // ── coupling ─────────────────────────────────────────────────────────────
+  $("#couplecard").innerHTML = D.coupling.length ? D.coupling.map(function (c) {
+    var surprising = c.cross && !c.expected;
+    return '<div class="couple"><div class="deg" style="color:var(--' + (surprising ? "warn" : "text") + ')">' + pct(c.degree) + '</div><div class="files"><div>' + fileLink(c.a, pathHtml(c.a, 120)) + "</div><div>" + fileLink(c.b, pathHtml(c.b, 120)) + '</div></div><div class="meta">' + c.shared + " shared commits" +
+      (surprising ? ' <span class="pill warn">◇ across areas: hidden dependency?</span>' : c.expected ? ' <span class="pill">expected (tests / same name / CI)</span>' : ' <span class="pill">same area</span>') + "</div></div>";
+  }).join("") : '<div class="empty">No strongly coupled file pairs in the last 24 months.</div>';
+
+  // ── health ───────────────────────────────────────────────────────────────
+  var ageMax = Math.max.apply(null, D.age.buckets.map(function (b) { return b.lines || b.files; }).concat([1]));
+  var AGE_COLORS = ["#1d4ed8", "#3b82f6", "#60a5fa", "#93c5fd", "#bfdbfe", "#d6d3ce"];
+  $("#agebars").innerHTML = HAS_LINES ? D.age.buckets.map(function (b, k) {
+    return '<div class="agebar"><span>' + esc(b.label) + '</span><span class="track"><span style="width:' + ((b.lines / ageMax) * 100).toFixed(1) + "%;background:" + AGE_COLORS[k] + '"></span></span><span class="v">' + kloc(b.lines) + "</span></div>";
+  }).join("") : '<div class="empty" style="padding:0">Needs line counts.</div>';
+  $("#ageexplain").innerHTML = HAS_LINES ? "Lines of code by time since the file last changed. <b>" + pct(D.age.staleShare) + "</b> has not changed in over a year: either stable and done, or code nobody dares to touch." : "";
+  var q = D.quality;
+  $("#quality").innerHTML =
+    "<span>Code changes that also touch tests</span><span class=\"v\" style=\"color:var(--" + (q.testTouch < 0.2 ? "warn" : "text") + ')">' + pct(q.testTouch) + "</span>" +
+    (HAS_LINES ? "<span>Test code share of lines</span><span class=\"v\">" + pct(q.testLines) + "</span>" : "") +
+    "<span>Bug-fix commits</span><span class=\"v\">" + pct(T.commits ? T.fixCommits / T.commits : 0) + "</span>" +
+    "<span>Conventional commits</span><span class=\"v\">" + pct(q.conventional) + "</span>" +
+    "<span>Vague messages (\"update\", \"wip\")</span><span class=\"v\" style=\"color:var(--" + (q.vague > 0.3 ? "warn" : "text") + ')">' + pct(q.vague) + "</span>" +
+    "<span>Median files per commit</span><span class=\"v\">" + q.medianFiles + "</span>" +
+    "<span>Huge commits (50+ files)</span><span class=\"v\">" + pct(q.large) + "</span>" +
+    "<span>Merge workflow</span><span class=\"v\">" + (q.squash ? "squash" : T.merges ? "merge commits" : "linear") + "</span>";
+
+  // ── nav highlight & resize ───────────────────────────────────────────────
+  var links = $$("nav.toc a");
+  var secs = SECTIONS.map(function (s) { return document.getElementById(s[0]); });
+  window.addEventListener("scroll", function () {
+    hideTip();
+    var y = window.scrollY + 90, cur = 0;
+    secs.forEach(function (s, k) { if (s && s.offsetTop <= y) cur = k; });
+    links.forEach(function (a, k) { a.classList.toggle("on", k === cur); });
+  }, { passive: true });
+  var rt;
+  window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(function () { drawMap(); drawTimeline(); }, 120); });
+  drawMap();
+  drawTimeline();
+})();
+</script>
+</body>
+</html>

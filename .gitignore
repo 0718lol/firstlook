@@ -6,3 +6,4 @@ dist/
 report.html
 .DS_Store
 firstlook-*.html
+!docs/firstlook-*.html

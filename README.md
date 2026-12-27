@@ -57,6 +57,8 @@ firstlook takes the methods that research and CodeScene validated, infers everyt
 - Firefighting, releases, change coupling, code age, engineering habits, and the full methodology.
 - Light and dark themes. React's 7,000 files produce a 1.3 MB file that renders in well under a second.
 
+Example outputs (download and open in a browser): [facebook/react](https://github.com/0718lol/firstlook/blob/main/docs/firstlook-facebook-react.html) · [expressjs/express](https://github.com/0718lol/firstlook/blob/main/docs/firstlook-expressjs-express.html).
+
 ## Terminal
 
 ```text
