@@ -8,7 +8,7 @@
  * detection, and so on.
  */
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync, readdirSync, mkdirSync, existsSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync, readFileSync, readdirSync, mkdirSync, existsSync } from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -46,7 +46,7 @@ try {
   const pkgDir = path.join(app, "node_modules", "firstlook");
   if (!existsSync(pkgDir)) throw new Error("tarball did not install as node_modules/firstlook");
   const files = listFiles(pkgDir);
-  for (const required of ["dist/cli.js", "SKILL.md", "README.md", "LICENSE"]) {
+  for (const required of ["dist/cli.js", "dist/assets/report.js", "dist/assets/report.css", "SKILL.md", "README.md", "LICENSE"]) {
     if (!files.includes(required)) throw new Error(`tarball is missing ${required}`);
   }
   if (files.some((f) => f.endsWith(".ts"))) throw new Error("tarball ships .ts files — Node cannot run them from node_modules");
@@ -66,7 +66,13 @@ try {
     run("git", ["commit", "-q", "--no-verify", "-m", msg], { cwd: repo, env });
   }
   const json = JSON.parse(run(bin, ["--json"], { env, cwd: repo }));
-  if (json.churn[0]?.path !== "app.js" || json.churn[0].commits !== 3) throw new Error("unexpected churn: " + JSON.stringify(json.churn));
+  if (json.churn[0]?.path !== "app.js" || json.churn[0].recent !== 3) throw new Error("unexpected churn: " + JSON.stringify(json.churn));
+
+  // the HTML report must find its assets from inside node_modules
+  const report = path.join(work, "report.html");
+  run(bin, ["--html", report], { env, cwd: repo });
+  const html = readFileSync(report, "utf8");
+  if (!html.includes('id="data"') || !html.includes("squarify")) throw new Error("HTML report is missing its data or script");
 
   console.log(`pack smoke test passed: ${tarball} → ${version}, ${json.totals.commits} commits analysed`);
 } finally {

@@ -31,7 +31,7 @@ async function* walk(dir) {
   for (const entry of await fsp.readdir(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) yield* walk(full);
-    else if (entry.isFile() && entry.name.endsWith(".ts") && !entry.name.endsWith(".d.ts")) yield full;
+    else if (entry.isFile() && !entry.name.endsWith(".d.ts")) yield full;
   }
 }
 
@@ -39,6 +39,13 @@ async function build() {
   await fsp.rm(outDir, { recursive: true, force: true });
   let count = 0;
   for await (const file of walk(srcDir)) {
+    if (!file.endsWith(".ts")) {
+      // assets (the HTML report's CSS / JS) are copied as they are
+      const dest = path.join(outDir, path.relative(srcDir, file));
+      await fsp.mkdir(path.dirname(dest), { recursive: true });
+      await fsp.copyFile(file, dest);
+      continue;
+    }
     const source = await fsp.readFile(file, "utf8");
     const js = rewriteImports(stripTypeScriptTypes(source, { mode: "strip" }));
     const dest = path.join(outDir, path.relative(srcDir, file)).replace(/\.ts$/, ".js");

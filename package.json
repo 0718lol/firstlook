@@ -1,7 +1,7 @@
 {
   "name": "firstlook",
-  "version": "0.1.0",
-  "description": "The git history report to read before the code: churn hotspots, bug clusters, bus factor, activity trend and firefighting, for any local repo or GitHub URL.",
+  "version": "0.2.0",
+  "description": "The git history report to read before the code: hotspots, bug clusters, truck factor, abandoned code, hidden coupling, activity and firefighting, as a terminal summary or a single-file interactive HTML report. Any local repo or GitHub URL, zero dependencies.",
   "type": "module",
   "license": "MIT",
   "repository": {
@@ -13,7 +13,7 @@
   },
   "homepage": "https://github.com/0718lol/firstlook#readme",
   "engines": {
-    "node": ">=22.18"
+    "node": ">=20"
   },
   "bin": {
     "firstlook": "dist/cli.js"
@@ -30,6 +30,12 @@
     "hotspots",
     "churn",
     "bus-factor",
+    "truck-factor",
+    "change-coupling",
+    "code-maat",
+    "treemap",
+    "repository-analysis",
+    "git-history",
     "code-review",
     "onboarding",
     "technical-debt",
